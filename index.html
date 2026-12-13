@@ -3,58 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Live & Games App</title>
-    <script src="https://telegram.org"></script>
+    <title>3D Live & Games App</title>
+        <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
-        body { background: #090d16; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-        .nav-tabs { display: flex; background: #0f172a; border-bottom: 1px solid #1e293b; padding: 8px; gap: 6px; z-index: 40; }
-        .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; background: #1e293b; color: #94a3b8; cursor: pointer; }
-        .tab-btn.active { background: linear-gradient(135deg, #ef4444, #db2777); color: #fff; }
-        .screen { flex: 1; width: 100%; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
+        body { background: #070b14; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+        /* 3D TUGMA EFFEKTI */
+        .btn-3d {
+            border: none; border-radius: 14px; font-weight: 800; cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.6) !important; }
+
+        .btn-3d-red { background: linear-gradient(180deg, #ff5252 0%, #d50000 100%); color: #fff; box-shadow: 0 5px 0 #8e0000, 0 8px 16px rgba(213, 0, 0, 0.4); }
+        .btn-3d-green { background: linear-gradient(180deg, #00e676 0%, #00a152 100%); color: #fff; box-shadow: 0 5px 0 #00600f, 0 8px 16px rgba(0, 230, 118, 0.35); }
+        .btn-3d-blue { background: linear-gradient(180deg, #40c4ff 0%, #0091ea 100%); color: #fff; box-shadow: 0 5px 0 #005b9f, 0 8px 16px rgba(0, 145, 234, 0.35); }
+        .btn-3d-gold { background: linear-gradient(180deg, #ffd740 0%, #ffab00 100%); color: #0f172a; box-shadow: 0 5px 0 #b26a00, 0 8px 16px rgba(255, 171, 0, 0.35); }
+        .btn-3d-glass {
+            background: linear-gradient(180deg, rgba(51, 65, 85, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            color: #fff; border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: 0 4px 0 #020617, 0 6px 14px rgba(0,0,0,0.6);
+        }
+
+        /* Tepa navigatsiya */
+        .nav-tabs { display: flex; background: #0d1322; border-bottom: 1px solid #1e293b; padding: 10px 8px; gap: 8px; z-index: 40; }
+        .tab-btn { flex: 1; padding: 10px 6px; font-size: 13px; background: #1e293b; color: #94a3b8; box-shadow: 0 4px 0 #090d16; }
+        .tab-btn.active { background: linear-gradient(180deg, #ff4081 0%, #c51162 100%); color: #fff; box-shadow: 0 4px 0 #7f0037; }
+
+        .screen { flex: 1; width: 100%; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 14px; }
         .screen.active { display: flex; }
-        .card-start { background: linear-gradient(135deg, #ef4444, #db2777); padding: 15px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
-        .row { display: flex; gap: 8px; align-items: center; }
-        input[type="number"] { flex: 1; padding: 11px; border-radius: 10px; border: none; font-size: 15px; font-weight: bold; color: #000; outline: none; user-select: text; }
-        .btn-start { background: #fff; color: #e11d48; border: none; padding: 11px 16px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
-        .stream-item { background: #1e293b; padding: 13px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
-        .btn-watch { background: #ef4444; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: bold; }
+
+        .card-start {
+            background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4);
+            padding: 16px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        .row { display: flex; gap: 10px; align-items: center; }
+        input[type="number"] { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #334155; background: #090d16; font-size: 16px; font-weight: bold; color: #fff; outline: none; user-select: text; }
+        .stream-item { background: #131c31; border: 1px solid #1e293b; padding: 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+        /* JONLI EFIR KAMERA OYNASI */
         .live-box { display: none; position: fixed; inset: 0; background: #000; z-index: 50; }
         .v-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
         .v-item { flex: 1; position: relative; width: 100%; height: 100%; }
-        video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+        video { width: 100%; height: 100%; object-fit: cover; background: #050811; }
+        .pause-overlay {
+            display: none; position: absolute; inset: 0; background: rgba(9, 13, 22, 0.88);
+            backdrop-filter: blur(8px); z-index: 18; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+        }
         .top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 20; gap: 6px; }
-        .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; background: rgba(0,0,0,0.7); }
-        .chat { position: absolute; bottom: 75px; left: 12px; width: 75%; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 15; }
-        .msg { background: rgba(0,0,0,0.65); padding: 6px 10px; border-radius: 12px; font-size: 13px; width: fit-content; }
-        .bottom { position: absolute; bottom: 14px; left: 12px; right: 12px; display: flex; gap: 6px; z-index: 20; }
-        .c-input { flex: 1; background: rgba(30,41,59,0.9); border: 1px solid #475569; color: #fff; padding: 10px 12px; border-radius: 20px; outline: none; min-width: 80px; }
-        .c-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-        .heart { position: absolute; bottom: 80px; right: 20px; font-size: 28px; animation: up 2s forwards; pointer-events: none; z-index: 25; }
+        .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); }
+        .chat { position: absolute; bottom: 82px; left: 12px; width: 76%; max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 19; }
+        .msg { background: rgba(0,0,0,0.65); padding: 6px 11px; border-radius: 12px; font-size: 13px; width: fit-content; }
+        .bottom { position: absolute; bottom: 14px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 25; align-items: center; }
+        .c-input { flex: 1; background: rgba(15,23,42,0.92); border: 1px solid #475569; color: #fff; padding: 11px 12px; border-radius: 16px; outline: none; min-width: 65px; font-size: 13px; }
+        .c-btn-3d { width: 42px; height: 42px; border-radius: 14px; font-size: 17px; flex-shrink: 0; }
+        .heart { position: absolute; bottom: 85px; right: 20px; font-size: 28px; animation: up 2s forwards; pointer-events: none; z-index: 25; }
         @keyframes up { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-240px); opacity: 0; } }
-        .req-box { position: absolute; top: 55px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 14px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
-        .limbo-card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
-        .limbo-display { font-size: 48px; font-weight: 900; color: #38bdf8; padding: 22px 0; background: #090d16; border-radius: 14px; }
-        .limbo-win { color: #22c55e !important; }
-        .limbo-lose { color: #ef4444 !important; }
+        .req-box { position: absolute; top: 55px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 16px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
+
+        /* LIMBO VA OK O'YINLARI */
+        .limbo-card { background: #131c31; border: 1px solid #1e293b; border-radius: 18px; padding: 16px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+        .limbo-display { font-size: 46px; font-weight: 900; color: #38bdf8; padding: 20px 0; background: #070b14; border-radius: 14px; }
+        .limbo-win { color: #00e676 !important; }
+        .limbo-lose { color: #ff5252 !important; }
         .limbo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
-        .limbo-box { background: #0f172a; padding: 10px; border-radius: 12px; border: 1px solid #334155; }
+        .limbo-box { background: #090d16; padding: 10px; border-radius: 12px; border: 1px solid #1e293b; }
         .limbo-box label { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 4px; }
         .limbo-box input { width: 100%; background: transparent; border: none; color: #fff; font-size: 16px; font-weight: bold; outline: none; user-select: text; }
-        .btn-bet { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; padding: 14px; border-radius: 14px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
         .game-subtabs { display: flex; gap: 6px; }
-        .sub-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-size: 12px; font-weight: bold; cursor: pointer; }
-        .sub-btn.active { background: #38bdf8; color: #000; border-color: #38bdf8; }
-        .game-table { position: relative; width: 260px; height: 260px; margin: 10px auto; border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); border: 3px solid #38bdf8; display: flex; align-items: center; justify-content: center; }
-        .player-seat { position: absolute; width: 62px; text-align: center; font-size: 10px; font-weight: bold; }
-        .player-avatar { width: 38px; height: 38px; border-radius: 50%; background: #334155; margin: 0 auto 2px; display: flex; align-items: center; justify-content: center; font-size: 17px; border: 2px solid #ec4899; }
-        .bottle { font-size: 50px; transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1); cursor: pointer; z-index: 10; }
-        .wheel { width: 220px; height: 220px; margin: 10px auto; border-radius: 50%; border: 5px solid #facc15; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #22c55e 120deg 180deg, #a855f7 180deg 240deg, #f97316 240deg 300deg, #ec4899 300deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 3.5s cubic-bezier(0.1, 0.9, 0.2, 1); }
-        .wheel-center { width: 54px; height: 54px; background: #0f172a; border-radius: 50%; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
-        .card-deck { display: flex; justify-content: center; gap: 16px; margin: 15px 0; }
-        .playing-card { width: 95px; height: 135px; background: #fff; color: #0f172a; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
-        .music-bar { background: #1e293b; padding: 9px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .sub-btn { flex: 1; padding: 9px; font-size: 12px; background: #131c31; color: #cbd5e1; box-shadow: 0 3px 0 #050811; }
+        .sub-btn.active { background: linear-gradient(180deg, #40c4ff, #0091ea); color: #fff; box-shadow: 0 3px 0 #005b9f; }
+        .game-table { position: relative; width: 250px; height: 250px; margin: 8px auto; border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #090d16 100%); border: 3px solid #38bdf8; display: flex; align-items: center; justify-content: center; }
+        .player-seat { position: absolute; width: 60px; text-align: center; font-size: 10px; font-weight: bold; }
+        .player-avatar { width: 36px; height: 36px; border-radius: 50%; background: #334155; margin: 0 auto 2px; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2px solid #ec4899; }
+        .bottle { font-size: 48px; transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1); cursor: pointer; z-index: 10; }
+        .wheel { width: 210px; height: 210px; margin: 8px auto; border-radius: 50%; border: 5px solid #ffd740; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #22c55e 120deg 180deg, #a855f7 180deg 240deg, #f97316 240deg 300deg, #ec4899 300deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 3.5s cubic-bezier(0.1, 0.9, 0.2, 1); }
+        .wheel-center { width: 50px; height: 50px; background: #0f172a; border-radius: 50%; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+        .card-deck { display: flex; justify-content: center; gap: 16px; margin: 14px 0; }
+        .playing-card { width: 92px; height: 130px; background: #fff; color: #0f172a; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; font-weight: bold; box-shadow: 0 6px 0 #94a3b8; }
+        .music-bar { background: #131c31; padding: 9px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
         .gift-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; padding: 16px; flex-direction: column; justify-content: flex-end; }
         .gift-sheet { background: #0f172a; border-radius: 20px; padding: 16px; max-height: 75vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; border: 1px solid #334155; }
         .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -63,33 +94,33 @@
 </head>
 <body>
     <div class="nav-tabs">
-        <button class="tab-btn active" id="tabLive" onclick="switchTab('live')">🔴 Jonli Efir</button>
-        <button class="tab-btn" id="tabLimbo" onclick="switchTab('limbo')">🚀 Limbo</button>
-        <button class="tab-btn" id="tabOk" onclick="switchTab('ok')">🍾 OK O'yinlar</button>
+        <button class="btn-3d tab-btn active" id="tabLive" onclick="switchTab('live')">🔴 Jonli Efir</button>
+        <button class="btn-3d tab-btn" id="tabLimbo" onclick="switchTab('limbo')">🚀 Limbo</button>
+        <button class="btn-3d tab-btn" id="tabOk" onclick="switchTab('ok')">🍾 OK O'yinlar</button>
     </div>
 
     <div class="screen active" id="screenLive">
         <div class="card-start">
-            <b>🎥 O'zingiz Jonli Efir oching!</b>
-            <small>Bepul uchun 0, pullik uchun 1-1000 so'm yozing:</small>
+            <b style="font-size:16px;">🎥 O'zingiz Jonli Efir oching!</b>
+            <small style="color:#cbd5e1;">Bepul uchun 0, pullik uchun 1-1000 so'm kiriting:</small>
             <div class="row">
                 <input type="number" id="priceInp" value="0" min="0" max="1000">
-                <button class="btn-start" id="startBtn">🔴 Boshlash</button>
+                <button class="btn-3d btn-3d-red" style="padding:12px 18px; font-size:14px;" id="startBtn">🔴 Efirni boshlash</button>
             </div>
         </div>
-        <b>👁 Hozir jonli efirda:</b>
+        <b style="font-size:14px; color:#94a3b8;">👁 Hozir jonli efirda:</b>
         <div id="list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
 
     <div class="screen" id="screenLimbo">
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:10px 14px; border-radius:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#131c31; padding:12px 14px; border-radius:14px;">
             <span style="font-size:13px; color:#94a3b8;">O'yin balansi:</span>
-            <b style="color:#22c55e; font-size:16px;"><span id="limboBal">5000</span> so'm</b>
+            <b style="color:#00e676; font-size:16px;"><span id="limboBal">5000</span> so'm</b>
         </div>
         <div class="limbo-card">
-            <div style="font-size:13px; color:#94a3b8;">Maqsadli koeffitsientdan yuqori tushsa yutasiz!</div>
+            <div style="font-size:12px; color:#94a3b8;">Maqsadli koeffitsientdan yuqori tushsa yutasiz!</div>
             <div class="limbo-display" id="limboResult">1.00x</div>
-            <div id="limboMsg" style="font-size:13px; font-weight:bold; min-height:18px; color:#facc15;"></div>
+            <div id="limboMsg" style="font-size:13px; font-weight:bold; min-height:18px; color:#ffd740;"></div>
             <div class="limbo-grid">
                 <div class="limbo-box">
                     <label>Tikish summasi (so'm)</label>
@@ -102,75 +133,83 @@
             </div>
             <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8;">
                 <span>Yutish ehtimoli: <b id="winChance" style="color:#fff;">49.5%</b></span>
-                <span>Taxminiy yutuq: <b id="estWin" style="color:#22c55e;">1000 so'm</b></span>
+                <span>Taxminiy yutuq: <b id="estWin" style="color:#00e676;">1000 so'm</b></span>
             </div>
-            <button class="btn-bet" onclick="playLimbo()">🚀 TIKISH (BET)</button>
+            <button class="btn-3d btn-3d-green" style="padding:14px; font-size:16px; width:100%;" onclick="playLimbo()">🚀 TIKISH (BET)</button>
         </div>
     </div>
 
     <div class="screen" id="screenOk">
         <div class="music-bar">
             <div>🎵 <b>Davra musiqasi</b> • <small id="musicStatus" style="color:#94a3b8;">O'chiq</small></div>
-            <button onclick="toggleMusic()" id="musicBtn" style="background:#38bdf8;color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;">▶️ Yoqish</button>
+            <button onclick="toggleMusic()" id="musicBtn" class="btn-3d btn-3d-blue" style="padding:7px 12px; font-size:12px;">▶️ Yoqish</button>
         </div>
         <div class="game-subtabs">
-            <button class="sub-btn active" id="subBottle" onclick="switchOkGame('bottle')">🍾 Butilka</button>
-            <button class="sub-btn" id="subWheel" onclick="switchOkGame('wheel')">🎡 Baraban</button>
-            <button class="sub-btn" id="subCards" onclick="switchOkGame('cards')">🃏 Karta</button>
+            <button class="btn-3d sub-btn active" id="subBottle" onclick="switchOkGame('bottle')">🍾 Butilka</button>
+            <button class="btn-3d sub-btn" id="subWheel" onclick="switchOkGame('wheel')">🎡 Baraban</button>
+            <button class="btn-3d sub-btn" id="subCards" onclick="switchOkGame('cards')">🃏 Karta</button>
         </div>
         <div id="okBottleBox">
             <div class="game-table" id="gameTable">
                 <div class="bottle" id="bottleEl" onclick="spinBottle()">🍾</div>
             </div>
-            <div id="gameResult" style="text-align:center; font-size:14px; color:#facc15; margin-bottom:10px; font-weight:bold;">Butilkani aylantiring!</div>
-            <button class="btn-bet" style="background:linear-gradient(135deg,#38bdf8,#2563eb);" onclick="spinBottle()">🍾 Butilkani aylantirish</button>
-            <button id="openGiftBtn" onclick="openGiftModal()" style="display:none; margin-top:8px; width:100%; background:#ec4899; color:#fff; border:none; padding:12px; border-radius:14px; font-weight:bold;">🎁 Sovg'a yuborish (5 bepul / 10 pullik)</button>
+            <div id="gameResult" style="text-align:center; font-size:14px; color:#ffd740; margin-bottom:10px; font-weight:bold;">Butilkani aylantiring!</div>
+            <button class="btn-3d btn-3d-blue" style="padding:13px; font-size:15px; width:100%;" onclick="spinBottle()">🍾 Butilkani aylantirish</button>
+            <button id="openGiftBtn" onclick="openGiftModal()" class="btn-3d btn-3d-red" style="display:none; margin-top:10px; width:100%; padding:12px; font-size:14px;">🎁 Sovg'a yuborish (5 bepul / 10 pullik)</button>
         </div>
         <div id="okWheelBox" style="display:none; text-align:center;">
-            <div style="font-size:22px; color:#facc15;">▼</div>
+            <div style="font-size:22px; color:#ffd740;">▼</div>
             <div class="wheel" id="wheelEl"><div class="wheel-center">OK</div></div>
-            <div id="wheelResult" style="font-size:14px; color:#22c55e; font-weight:bold; margin:10px 0;">Barabanni aylantiring!</div>
-            <button class="btn-bet" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="spinWheel()">🎡 Barabanni aylantirish</button>
+            <div id="wheelResult" style="font-size:14px; color:#00e676; font-weight:bold; margin:10px 0;">Barabanni aylantiring!</div>
+            <button class="btn-3d btn-3d-gold" style="padding:13px; font-size:15px; width:100%;" onclick="spinWheel()">🎡 Barabanni aylantirish</button>
         </div>
         <div id="okCardsBox" style="display:none; text-align:center;">
             <div style="font-size:13px; color:#94a3b8; margin-top:6px;">Keyingi karta ochiq kartadan <b>Katta</b> yoki <b>Kichik</b> chiqishini toping!</div>
             <div class="card-deck">
                 <div class="playing-card" id="currCard">7 ♦️</div>
-                <div class="playing-card" id="nextCard" style="background:#1e293b; color:#38bdf8; border:2px dashed #38bdf8;">?</div>
+                <div class="playing-card" id="nextCard" style="background:#131c31; color:#38bdf8; border:2px dashed #38bdf8; box-shadow:none;">?</div>
             </div>
-            <div id="cardResult" style="font-size:14px; color:#facc15; font-weight:bold; margin-bottom:10px;">Tanlang:</div>
+            <div id="cardResult" style="font-size:14px; color:#ffd740; font-weight:bold; margin-bottom:10px;">Tanlang:</div>
             <div class="row">
-                <button class="btn-bet" style="background:#ef4444;" onclick="guessCard('low')">⬇️ Kichik</button>
-                <button class="btn-bet" style="background:#22c55e;" onclick="guessCard('high')">⬆️ Katta</button>
+                <button class="btn-3d btn-3d-red" style="flex:1; padding:13px; font-size:15px;" onclick="guessCard('low')">⬇️ Kichik</button>
+                <button class="btn-3d btn-3d-green" style="flex:1; padding:13px; font-size:15px;" onclick="guessCard('high')">⬆️ Katta</button>
             </div>
         </div>
     </div>
 
     <div class="live-box" id="liveBox">
         <div class="v-grid">
-            <div class="v-item"><video id="vHost" autoplay playsinline></video></div>
+            <div class="v-item">
+                <video id="vHost" autoplay playsinline></video>
+                <div class="pause-overlay" id="pauseOverlay">
+                    <div style="font-size:44px;">⏸</div>
+                    <b style="font-size:18px; color:#ffd740;">EFIR PAUZADA</b>
+                    <small style="color:#94a3b8;">Davom etish uchun ▶️ tugmasini bosing</small>
+                </div>
+            </div>
             <div class="v-item" id="vGuestBox" style="display:none; border-top:2px solid #38bdf8;"><video id="vGuest" autoplay playsinline></video></div>
         </div>
         <div class="top">
-            <div class="badge" style="background:#ef4444;">🔴 <span id="hName">Efir</span> • ❤️ <span id="likes">0</span></div>
-            <div class="badge" id="earnBadge" style="background:#10b981; display:none;">💰 +0 so'm</div>
+            <div class="badge" style="background:rgba(213,0,0,0.88);">🔴 <span id="hName">Efir</span> • ❤️ <span id="likes">0</span></div>
+            <div class="badge" id="earnBadge" style="background:rgba(0,161,82,0.9); display:none;">💰 +0 so'm</div>
             <div class="badge" id="timerBadge">🆓 Bepul</div>
         </div>
         <div class="req-box" id="reqBox">
-            <b id="reqTxt" style="color:#facc15;">🤝 Qo'shilish so'rovi!</b>
+            <b id="reqTxt" style="color:#ffd740;">🤝 Qo'shilish so'rovi!</b>
             <div class="row">
-                <button onclick="accGuest()" style="flex:1;background:#22c55e;border:none;padding:8px;border-radius:8px;color:#fff;font-weight:bold;">✅ Qabul</button>
-                <button onclick="decGuest()" style="flex:1;background:#ef4444;border:none;padding:8px;border-radius:8px;color:#fff;font-weight:bold;">❌ Rad</button>
+                <button onclick="accGuest()" class="btn-3d btn-3d-green" style="flex:1; padding:9px;">✅ Qabul</button>
+                <button onclick="decGuest()" class="btn-3d btn-3d-red" style="flex:1; padding:9px;">❌ Rad</button>
             </div>
         </div>
         <div class="chat" id="chat"></div>
         <div class="bottom">
             <input type="text" class="c-input" id="msgInp" placeholder="Koment...">
-            <button class="c-btn" style="background:#38bdf8;color:#000;" onclick="sendMsg()">➤</button>
-            <button class="c-btn" id="flipBtn" style="background:#334155;color:#fff;display:none;" onclick="flipCamera()">🔄</button>
-            <button class="c-btn" id="joinBtn" style="background:#facc15;color:#000;width:auto;padding:0 10px;border-radius:20px;font-size:12px;font-weight:bold;display:none;" onclick="reqJoin()">🤝</button>
-            <button class="c-btn" style="background:#ff2d55;color:#fff;" onclick="sendLike()">❤️</button>
-            <button class="c-btn" style="background:#ef4444;color:#fff;" onclick="exitLive()">✕</button>
+            <button class="btn-3d btn-3d-blue c-btn-3d" onclick="sendMsg()">➤</button>
+            <button class="btn-3d btn-3d-gold c-btn-3d" id="pauseBtn" style="display:none;" onclick="togglePause()">⏸</button>
+            <button class="btn-3d btn-3d-glass c-btn-3d" id="flipBtn" style="display:none;" onclick="flipCamera()">🔄</button>
+            <button class="btn-3d btn-3d-gold c-btn-3d" id="joinBtn" style="width:auto; padding:0 10px; font-size:13px; display:none;" onclick="reqJoin()">🤝</button>
+            <button class="btn-3d btn-3d-red c-btn-3d" onclick="sendLike()">❤️</button>
+            <button class="btn-3d btn-3d-red c-btn-3d" title="Efirni to'xtatish" onclick="exitLive()">⏹</button>
         </div>
     </div>
 
@@ -178,7 +217,7 @@
         <div class="gift-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <b>🎁 Sovg'a tanlang (<span id="giftTargetName"></span>):</b>
-                <button onclick="closeGiftModal()" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;">✕</button>
+                <button onclick="closeGiftModal()" class="btn-3d btn-3d-red" style="padding:6px 11px;">✕</button>
             </div>
             <div class="gift-grid" id="giftGrid"></div>
         </div>
@@ -192,7 +231,8 @@
         const myId = tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
 
         let peer = null, stream = null, hostConn = null, conns = [];
-        let mode = '', price = 0, likeCnt = 0, earned = 0, guestPeer = null, guestName = '', sec = 0, tmr = null, useFrontCam = true;
+        let mode = '', price = 0, likeCnt = 0, earned = 0, guestPeer = null, guestName = '', sec = 0, tmr = null;
+        let useFrontCam = true, isPaused = false;
         let gameBalance = 5000;
 
         function switchTab(tab) {
@@ -248,11 +288,11 @@
                         gameBalance += winAmt;
                         updateBalUI();
                         resEl.classList.add('limbo-win');
-                        msgEl.style.color = '#22c55e';
+                        msgEl.style.color = '#00e676';
                         msgEl.innerText = `🎉 YUTUQ! +${winAmt} so'm qo'shildi!`;
                     } else {
                         resEl.classList.add('limbo-lose');
-                        msgEl.style.color = '#ef4444';
+                        msgEl.style.color = '#ff5252';
                         msgEl.innerText = `💥 Yutqazdingiz (${crashPoint.toFixed(2)}x < ${target.toFixed(2)}x)`;
                     }
                 }
@@ -277,7 +317,7 @@
             items.forEach(it => {
                 const div = document.createElement('div');
                 div.className = 'stream-item';
-                div.innerHTML = `<div><b>🔴 ${it.name}</b><br><small style="color:#38bdf8;">${it.pr===0?'🆓 Bepul':'💰 '+it.pr+' so\'m/daq'}</small></div><button class="btn-watch">Ko'rish</button>`;
+                div.innerHTML = `<div><b>🔴 ${it.name}</b><br><small style="color:#38bdf8;">${it.pr===0?'🆓 Bepul':'💰 '+it.pr+' so\'m/daq'}</small></div><button class="btn-3d btn-3d-red" style="padding:8px 14px; font-size:13px;">Ko'rish</button>`;
                 div.onclick = () => startWatch(it.id, it.name, it.pr);
                 list.appendChild(div);
             });
@@ -287,7 +327,7 @@
             const c = document.getElementById('chat');
             const d = document.createElement('div');
             d.className = 'msg';
-            d.innerHTML = sys ? `<i style="color:#facc15;">${t}</i>` : `<b>${u}:</b> ${t}`;
+            d.innerHTML = sys ? `<i style="color:#ffd740;">${t}</i>` : `<b>${u}:</b> ${t}`;
             c.appendChild(d);
             c.scrollTop = c.scrollHeight;
         }
@@ -305,11 +345,14 @@
         function bcast(obj) { conns.forEach(c => { if(c.open) c.send(obj); }); }
 
         async function startHost(room, name, pr) {
-            mode = 'host'; price = pr; likeCnt = 0; earned = 0;
+            mode = 'host'; price = pr; likeCnt = 0; earned = 0; isPaused = false;
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
             document.getElementById('joinBtn').style.display = 'none';
-            document.getElementById('flipBtn').style.display = 'flex';
+            document.getElementById('flipBtn').style.display = 'inline-flex';
+            document.getElementById('pauseBtn').style.display = 'inline-flex';
+            document.getElementById('pauseBtn').innerText = '⏸';
+            document.getElementById('pauseOverlay').style.display = 'none';
             document.getElementById('earnBadge').style.display = pr > 0 ? 'block' : 'none';
             document.getElementById('timerBadge').innerText = pr > 0 ? pr + " so'm/daq" : "🆓 Bepul";
             document.getElementById('vHost').muted = true;
@@ -353,20 +396,65 @@
             } catch (err) {}
         }
 
+        // Efirni pauza qilish / davom ettirish
+        function togglePause() {
+            if (!stream) return;
+            isPaused = !isPaused;
+            stream.getVideoTracks().forEach(t => t.enabled = !isPaused);
+            stream.getAudioTracks().forEach(t => t.enabled = !isPaused);
+            document.getElementById('pauseOverlay').style.display = isPaused ? 'flex' : 'none';
+            document.getElementById('pauseBtn').innerText = isPaused ? '▶️' : '⏸';
+            bcast({ t: 'pause', state: isPaused });
+            addMsg("", isPaused ? "⏸ Efir vaqtincha pauzaga qo'yildi." : "▶️ Efir davom etmoqda.", true);
+        }
+
+        // Qayta ruxsat so'ramasdan oldi va orqa kameraga o'tish
         async function flipCamera() {
             if (!stream) return;
             useFrontCam = !useFrontCam;
-            try {
-                const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? "user" : "environment" }, audio: true });
-                const newTrack = newStream.getVideoTracks()[0];
-                const oldTrack = stream.getVideoTracks()[0];
-                if (oldTrack) oldTrack.stop();
-                stream.removeTrack(oldTrack);
-                stream.addTrack(newTrack);
-                document.getElementById('vHost').srcObject = stream;
-            } catch (e) {}
-        }
 
+            stream.getVideoTracks().forEach(track => track.stop());
+            await new Promise(r => setTimeout(r, 200));
+
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(d => d.kind === 'videoinput');
+                let targetConstraint = { facingMode: useFrontCam ? "user" : "environment" };
+
+                if (videoDevices.length > 1) {
+                    const backCam = videoDevices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('rear') || d.label.toLowerCase().includes('environment'));
+                    const frontCam = videoDevices.find(d => d.label.toLowerCase().includes('front') || d.label.toLowerCase().includes('user'));
+                    if (!useFrontCam && backCam) targetConstraint = { deviceId: { exact: backCam.deviceId } };
+                    else if (useFrontCam && frontCam) targetConstraint = { deviceId: { exact: frontCam.deviceId } };
+                }
+
+                const newStream = await navigator.mediaDevices.getUserMedia({ video: targetConstraint, audio: false });
+                const newVideoTrack = newStream.getVideoTracks()[0];
+                newVideoTrack.enabled = !isPaused;
+
+                const oldVideoTrack = stream.getVideoTracks()[0];
+                if (oldVideoTrack) stream.removeTrack(oldVideoTrack);
+                stream.addTrack(newVideoTrack);
+
+                const vEl = document.getElementById('vHost');
+                vEl.srcObject = null;
+                vEl.srcObject = stream;
+                await vEl.play();
+
+                if (peer && peer.connections) {
+                    Object.values(peer.connections).forEach(connList => {
+                        connList.forEach(c => {
+                            if (c.peerConnection) {
+                                const sender = c.peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                                if (sender) sender.replaceTrack(newVideoTrack);
+                            }
+                        });
+                    });
+                }
+            } catch (e) {
+                addMsg("", "⚠️ Kamera almashtirishda xatolik: " + e.message, true);
+            }
+        }
         function accGuest() {
             document.getElementById('reqBox').style.display = 'none';
             if (guestPeer) { bcast({ t: 'acc', id: guestPeer }); addMsg("", `✅ ${guestName} qo'shildi!`, true); }
@@ -379,7 +467,9 @@
             document.getElementById('hName').innerText = name;
             document.getElementById('earnBadge').style.display = 'none';
             document.getElementById('flipBtn').style.display = 'none';
-            document.getElementById('joinBtn').style.display = 'block';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('pauseOverlay').style.display = 'none';
+            document.getElementById('joinBtn').style.display = 'inline-flex';
             document.getElementById('timerBadge').innerText = pr === 0 ? "🆓 Bepul" : "⏳ 5s Tekin";
             document.getElementById('chat').innerHTML = '';
             addMsg("", `⏳ ${name} efiriga ulanmoqda...`, true);
@@ -391,6 +481,7 @@
                 hostConn.on('data', async d => {
                     if (d.t === 'msg') addMsg(d.u, d.m);
                     else if (d.t === 'like') addHeart();
+                    else if (d.t === 'pause') document.getElementById('pauseOverlay').style.display = d.state ? 'flex' : 'none';
                     else if (d.t === 'acc' && d.id === pid) {
                         const gs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
                         document.getElementById('vGuestBox').style.display = 'block';
@@ -440,9 +531,11 @@
             if (peer) { peer.destroy(); peer = null; }
             document.getElementById('vHost').srcObject = null;
             document.getElementById('vGuestBox').style.display = 'none';
+            document.getElementById('pauseOverlay').style.display = 'none';
             document.getElementById('liveBox').style.display = 'none';
             renderList();
         }
+
         const players = [
             { name: "Malika, 21", emoji: "👩" }, { name: "Madina, 23", emoji: "👩" },
             { name: "Sevara, 20", emoji: "👩" }, { name: "Zarina, 24", emoji: "👩" },
@@ -464,11 +557,11 @@
 
         function initGameTable() {
             const tbl = document.getElementById('gameTable');
-            const radius = 98;
+            const radius = 94;
             players.forEach((pl, idx) => {
                 const angle = (idx * (360 / players.length) - 90) * (Math.PI / 180);
-                const x = 130 + radius * Math.cos(angle) - 31;
-                const y = 130 + radius * Math.sin(angle) - 26;
+                const x = 125 + radius * Math.cos(angle) - 30;
+                const y = 125 + radius * Math.sin(angle) - 25;
                 const seat = document.createElement('div');
                 seat.className = 'player-seat';
                 seat.style.left = x + 'px';
@@ -488,7 +581,7 @@
             document.getElementById('openGiftBtn').style.display = 'none';
             setTimeout(() => {
                 document.getElementById('gameResult').innerText = `🎉 Butilka ${selectedPlayer.name} ga tushdi!`;
-                document.getElementById('openGiftBtn').style.display = 'block';
+                document.getElementById('openGiftBtn').style.display = 'inline-flex';
             }, 3000);
         }
 
@@ -511,7 +604,7 @@
         }
 
         function guessCard(choice) {
-            const suits = ["♦️", "♠️", "♥️", "♣️"];
+            const suits = new Array("♦️", "♠️", "♥️", "♣️");
             const nextVal = Math.floor(Math.random() * 13) + 2;
             const label = nextVal === 11 ? "J" : nextVal === 12 ? "Q" : nextVal === 13 ? "K" : nextVal === 14 ? "A" : nextVal;
             const suit = suits[Math.floor(Math.random() * suits.length)];
@@ -543,8 +636,7 @@
                 c.innerHTML = `<b>${g.name}</b><br><small style="color:#38bdf8;">${g.pr === 0 ? 'Bepul' : g.pr + ' so\'m'}</small>`;
                 c.onclick = () => {
                     if (g.pr > 0) {
-                        if (gameBalance < g.pr) { alert("Balans yetarli emas!"); return; }
-                        gameBalance -= g.pr;
+                        if (gameBalance < g.pr) { alert("Balans yetarli emas!"); return; }                         gameBalance -= g.pr;
                         updateBalUI();
                     }
                     alert(`✅ ${selectedPlayer.name} ga ${g.name} yuborildi!`);
@@ -565,7 +657,7 @@
                 return;
             }
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+            const notes = new Array(261.63, 329.63, 392.00, 523.25, 392.00, 329.63);
             let step = 0;
             musicPlaying = true;
             document.getElementById('musicStatus').innerText = "🎶 Yangramoqda...";
@@ -577,8 +669,10 @@
                 osc.frequency.value = notes[step % notes.length];
                 gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.45);
                 step++;
             }, 450);
         }
@@ -590,3 +684,4 @@
     </script>
 </body>
 </html>
+
