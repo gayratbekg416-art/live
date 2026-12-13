@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dual Live • Jonli Efir</title>
+    <script src="https://telegram.org"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
+        body { background: #000; color: #fff; width: 100vw; height: 100vh; overflow: hidden; position: relative; }
+
+        /* Video konteyner (1 kishilik yoki 2 kishilik split-screen) */
+        .video-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
+        .video-box { flex: 1; position: relative; width: 100%; height: 100%; overflow: hidden; background: #090d16; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        .guest-label {
+            position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6);
+            padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;
+        }
+
+        /* Zapisdan himoya */
+        .watermark {
+            position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg);
+            font-size: 18px; color: rgba(255, 255, 255, 0.13); pointer-events: none; white-space: nowrap; z-index: 5;
+        }
+
+        /* Tepa panel */
+        .top-bar {
+            position: absolute; top: 12px; left: 12px; right: 12px;
+            display: flex; justify-content: space-between; align-items: center; z-index: 20; gap: 6px;
+        }
+        .badge {
+            padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px;
+            display: flex; align-items: center; gap: 5px; backdrop-filter: blur(6px);
+        }
+        .live-badge { background: rgba(239, 68, 68, 0.9); box-shadow: 0 0 12px rgba(239, 68, 68, 0.6); }
+        .money-badge { background: rgba(16, 185, 129, 0.85); color: #fff; border: 1px solid #34d399; }
+        .timer-badge { background: rgba(15, 23, 42, 0.85); border: 1px solid #38bdf8; color: #38bdf8; }
+
+        /* Mehmon so'rovi oynasi (Efir egasiga ko'rinadi) */
+        .guest-request-popup {
+            position: absolute; top: 60px; left: 15px; right: 15px; background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #facc15; border-radius: 16px; padding: 12px; z-index: 30;
+            display: none; flex-direction: column; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+        }
+        .req-btns { display: flex; gap: 10px; }
+        .btn-accept { flex: 1; background: #22c55e; border: none; padding: 10px; border-radius: 10px; color: #fff; font-weight: bold; }
+        .btn-decline { flex: 1; background: #ef4444; border: none; padding: 10px; border-radius: 10px; color: #fff; font-weight: bold; }
+
+        /* Jonli chat oynasi */
+        .chat-overlay {
+            position: absolute; bottom: 85px; left: 12px; width: 72%; max-height: 170px;
+            overflow-y: auto; display: flex; flex-direction: column; gap: 6px; z-index: 15;
+            mask-image: linear-gradient(to bottom, transparent, black 20%);
+        }
+        .chat-msg {
+            background: rgba(0, 0, 0, 0.55); padding: 6px 12px; border-radius: 14px;
+            font-size: 13px; width: fit-content; max-width: 100%; word-wrap: break-word;
+        }
+        .chat-msg b { color: #38bdf8; }
+
+        /* Uchuvchi yurakchalar */
+        .floating-heart {
+            position: absolute; bottom: 90px; right: 22px; font-size: 28px; pointer-events: none;
+            animation: floatUp 2.2s ease-out forwards; z-index: 25;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-260px) scale(1.4); opacity: 0; }
+        }
+
+        /* Pastki boshqaruv paneli */
+        .bottom-controls {
+            position: absolute; bottom: 15px; left: 12px; right: 12px;
+            display: flex; align-items: center; gap: 8px; z-index: 20;
+        }
+        .chat-input {
+            flex: 1; background: rgba(30, 41, 59, 0.85); border: 1px solid #475569; color: #fff;
+            padding: 11px 14px; border-radius: 22px; font-size: 14px; outline: none; user-select: text;
+        }
+        .icon-btn {
+            width: 44px; height: 44px; border-radius: 50%; border: none; font-size: 19px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+        .btn-send { background: #38bdf8; color: #000; }
+        .btn-like { background: #ff2d55; color: #fff; }
+        .btn-join { background: #facc15; color: #000; font-size: 12px; font-weight: bold; width: auto; padding: 0 12px; border-radius: 22px; }
+        .btn-exit { background: #ef4444; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="video-grid" id="videoGrid">
+        <div class="video-box" id="hostBox">
+            <video id="hostVideo" autoplay playsinline></video>
+            <div class="guest-label" id="hostLabel">👑 Efir egasi</div>
+        </div>
+        <div class="video-box" id="guestBox" style="display:none; border-top: 2px solid #38bdf8;">
+            <video id="guestVideo" autoplay playsinline></video>
+            <div class="guest-label" id="guestLabel">🤝 Mehmon</div>
+        </div>
+    </div>
+
+    <div class="watermark" id="watermarkText">🔒 HIMOYALANGAN EFIR</div>
+
+    <div class="top-bar">
+        <div class="badge live-badge">🔴 <span id="hostName">Efir</span> • ❤️ <span id="likeCount">0</span></div>
+        <div class="badge money-badge" id="earningsBadge" style="display:none;">💰 +0 so'm</div>
+        <div class="badge timer-badge" id="priceTimer">⏳ 5s Tekin</div>
+    </div>
+
+    <!-- Efir egasi uchun qo'shilish so'rovi oynasi -->
+    <div class="guest-request-popup" id="requestPopup">
+        <div id="requestText" style="font-size:14px; font-weight:bold; color:#facc15;">🤝 Kimdir efirga qo'shilmoqchi!</div>
+        <div class="req-btns">
+            <button class="btn-accept" onclick="acceptGuest()">✅ Qabul qilish</button>
+            <button class="btn-decline" onclick="declineGuest()">❌ Rad etish</button>
+        </div>
+    </div>
+
+    <div class="chat-overlay" id="chatBox"></div>
+
+    <div class="bottom-controls">
+        <input type="text" class="chat-input" id="msgInput" placeholder="Koment yozing..." onkeypress="if(event.key==='Enter') sendComment()">
+        <button class="icon-btn btn-send" onclick="sendComment()">➤</button>
+        <button class="icon-btn btn-join" id="joinBtn" style="display:none;" onclick="requestToJoin()">🤝 Qo'shilish</button>
+        <button class="icon-btn btn-like" onclick="sendLike()">❤️</button>
+        <button class="icon-btn btn-exit" onclick="closeStream()">✕</button>
+    </div>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get('mode');
+        const roomId = params.get('room');
+        const hostName = params.get('name') || "Efir egasi";
+        const price = parseInt(params.get('price') || "100");
+        const myName = tg.initDataUnsafe?.user?.first_name || "Ishtirokchi";
+        const myId = tg.initDataUnsafe?.user?.id || Math.floor(Math.random() * 100000);
+
+        document.getElementById('hostName').innerText = hostName;
+        document.getElementById('hostLabel').innerText = `👑 ${hostName}`;
+        document.getElementById('watermarkText').innerText = `🔒 ID: ${myId} • ZAPIS TAQIQLANGAN`;
+
+        const hostVideo = document.getElementById('hostVideo');
+        const guestVideo = document.getElementById('guestVideo');
+        const chatBox = document.getElementById('chatBox');
+
+        let peer = null;
+        let localStream = null;
+        let dataConnections = [];
+        let hostDataConn = null;
+        let totalLikes = 0;
+        let totalEarned = 0;
+        let pendingGuestPeerId = null;
+        let pendingGuestName = "";
+        let secondsWatched = 0;
+
+        function addChatMessage(sender, text, isSystem = false) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg';
+            div.innerHTML = isSystem ? `<i style="color:#facc15;">${text}</i>` : `<b>${sender}:</b> ${text}`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function spawnHeart() {
+            totalLikes++;
+            document.getElementById('likeCount').innerText = totalLikes;
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerText = '❤️';
+            heart.style.right = (15 + Math.random() * 35) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 2200);
+        }
+
+        function broadcastData(payload) {
+            dataConnections.forEach(conn => { if (conn.open) conn.send(payload); });
+        }
+
+        // ================= 1. EFIR EGASI REJIMI =================
+        async function startHosting() {
+            document.getElementById('earningsBadge').style.display = 'flex';
+            document.getElementById('priceTimer').innerText = `${price} so'm/daq`;
+            hostVideo.muted = true;
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                hostVideo.srcObject = localStream;
+
+                peer = new Peer(roomId);
+                peer.on('open', () => addChatMessage("", "🔴 Jonli efir boshlandi!", true));
+
+                peer.on('connection', (conn) => {
+                    dataConnections.push(conn);
+                    conn.on('data', (data) => {
+                        if (data.type === 'chat') {
+                            addChatMessage(data.user, data.text);
+                            broadcastData(data);
+                        } else if (data.type === 'like') {
+                            spawnHeart();
+                            broadcastData({ type: 'like' });
+                        } else if (data.type === 'join_req') {
+                            pendingGuestPeerId = data.peerId;
+                            pendingGuestName = data.user;
+                            document.getElementById('requestText').innerText = `🤝 ${data.user} efirga qo'shilmoqchi!`;
+                            document.getElementById('requestPopup').style.display = 'flex';
+                        } else if (data.type === 'paid_minute') {
+                            // Tomoshabin 1 daqiqa to'laganda efir egasining daromadi oshadi (80%)
+                            totalEarned += Math.floor(price * 0.8);
+                            document.getElementById('earningsBadge').innerText = `💰 +${totalEarned} so'm`;
+                        }
+                    });
+                });
+
+                peer.on('call', (call) => {
+                    call.answer(localStream);
+                    // Agar mehmon qabul qilingan bo'lsa, uning videosini pastki ekranga chiqarish
+                    call.on('stream', (remoteStream) => {
+                        if (remoteStream.getVideoTracks().length > 0) {
+                            document.getElementById('guestBox').style.display = 'block';
+                            document.getElementById('guestLabel').innerText = `🤝 ${pendingGuestName}`;
+                            guestVideo.srcObject = remoteStream;
+                        }
+                    });
+                });
+            } catch (e) {
+                addChatMessage("", "❌ Kameraga ruxsat berilmadi!", true);
+            }
+        }
+
+        function acceptGuest() {
+            document.getElementById('requestPopup').style.display = 'none';
+            if (pendingGuestPeerId) {
+                broadcastData({ type: 'join_accepted', targetPeerId: pendingGuestPeerId, guestName: pendingGuestName });
+                addChatMessage("", `✅ ${pendingGuestName} efirga qo'shildi!`, true);
+            }
+        }
+
+        function declineGuest() {
+            document.getElementById('requestPopup').style.display = 'none';
+            pendingGuestPeerId = null;
+        }
+
+        // ================= 2. TOMOSHABIN REJIMI =================
+        function startWatching() {
+            document.getElementById('joinBtn').style.display = 'flex';
+            peer = new Peer();
+
+            peer.on('open', (myPeerId) => {
+                hostDataConn = peer.connect(roomId);
+                hostDataConn.on('open', () => {
+                    hostDataConn.send({ type: 'chat', user: myName, text: "efirga kirdi 👋" });
+                });
+
+                hostDataConn.on('data', async (data) => {
+                    if (data.type === 'chat') addChatMessage(data.user, data.text);
+                    else if (data.type === 'like') spawnHeart();
+                    else if (data.type === 'join_accepted' && data.targetPeerId === myPeerId) {
+                        // Efir egasi ruxsat berdi — mehmon kamerasini yoqib ulanadi!
+                        addChatMessage("", "🎉 Siz efirga qo'shildingiz! Kamerangiz yoqilmoqda...", true);
+                        const myStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                        document.getElementById('guestBox').style.display = 'block';
+                        document.getElementById('guestLabel').innerText = `🤝 ${myName} (Siz)`;
+                        guestVideo.muted = true;
+                        guestVideo.srcObject = myStream;
+                        peer.call(roomId, myStream);
+                    }
+                });
+
+                const canvas = document.createElement('canvas');
+                const dummy = canvas.captureStream(1);
+                const call = peer.call(roomId, dummy);
+                call.on('stream', (remoteStream) => {
+                    hostVideo.srcObject = remoteStream;
+                    startViewerTimer();
+                });
+            });
+        }
+
+        function startViewerTimer() {
+            setInterval(() => {
+                secondsWatched++;
+                if (secondsWatched <= 5) {
+                    document.getElementById('priceTimer').innerText = `⏳ Tekin: ${5 - secondsWatched}s`;
+                } else {
+                    document.getElementById('priceTimer').innerText = `💳 ${price} so'm/daq`;
+                    if ((secondsWatched - 5) % 60 === 1 && hostDataConn && hostDataConn.open) {
+                        hostDataConn.send({ type: 'paid_minute' });
+                    }
+                }
+            }, 1000);
+        }
+
+        function sendComment() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+
+            if (mode === 'host') {
+                addChatMessage(hostName, text);
+                broadcastData({ type: 'chat', user: hostName, text: text });
+            } else if (hostDataConn && hostDataConn.open) {
+                hostDataConn.send({ type: 'chat', user: myName, text: text });
+            }
+        }
+
+        function sendLike() {
+            spawnHeart();
+            if (mode === 'host') broadcastData({ type: 'like' });
+            else if (hostDataConn && hostDataConn.open) hostDataConn.send({ type: 'like' });
+        }
+
+        function requestToJoin() {
+            if (hostDataConn && hostDataConn.open) {
+                hostDataConn.send({ type: 'join_req', peerId: peer.id, user: myName });
+                addChatMessage("", "⏳ Efir egasiga qo'shilish so'rovi yuborildi...", true);
+                document.getElementById('joinBtn').style.display = 'none';
+            }
+        }
+
+        function closeStream() {
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            tg.close();
+        }
+
+        if (mode === 'host') startHosting();
+        else startWatching();
+    </script>
+</body>
+</html>
