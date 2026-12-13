@@ -3,69 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D Live & Games App</title>
-        <script src="https://telegram.org"></script>
+    <title>3D Live & Games</title>
+    <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
         body { background: #070b14; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-
-        /* 3D TUGMA EFFEKTI */
-        .btn-3d {
-            border: none; border-radius: 14px; font-weight: 800; cursor: pointer;
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        }
-        .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.6) !important; }
-
-        .btn-3d-red { background: linear-gradient(180deg, #ff5252 0%, #d50000 100%); color: #fff; box-shadow: 0 5px 0 #8e0000, 0 8px 16px rgba(213, 0, 0, 0.4); }
-        .btn-3d-green { background: linear-gradient(180deg, #00e676 0%, #00a152 100%); color: #fff; box-shadow: 0 5px 0 #00600f, 0 8px 16px rgba(0, 230, 118, 0.35); }
-        .btn-3d-blue { background: linear-gradient(180deg, #40c4ff 0%, #0091ea 100%); color: #fff; box-shadow: 0 5px 0 #005b9f, 0 8px 16px rgba(0, 145, 234, 0.35); }
-        .btn-3d-gold { background: linear-gradient(180deg, #ffd740 0%, #ffab00 100%); color: #0f172a; box-shadow: 0 5px 0 #b26a00, 0 8px 16px rgba(255, 171, 0, 0.35); }
-        .btn-3d-glass {
-            background: linear-gradient(180deg, rgba(51, 65, 85, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
-            color: #fff; border: 1px solid rgba(255,255,255,0.18);
-            box-shadow: 0 4px 0 #020617, 0 6px 14px rgba(0,0,0,0.6);
-        }
-
-        /* Tepa navigatsiya */
+        .btn-3d { border: none; border-radius: 14px; font-weight: 700; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.6) !important; }
+        .btn-3d-red { background: linear-gradient(180deg, #ff4b6e 0%, #d90429 100%); color: #fff; box-shadow: 0 4px 0 #8d0801, 0 6px 15px rgba(217, 4, 41, 0.45); }
+        .btn-3d-green { background: linear-gradient(180deg, #00e676 0%, #00a152 100%); color: #fff; box-shadow: 0 4px 0 #00600f, 0 6px 15px rgba(0, 230, 118, 0.35); }
+        .btn-3d-blue { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff; box-shadow: 0 4px 0 #0369a1, 0 6px 15px rgba(2, 132, 199, 0.4); }
+        .btn-3d-gold { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); color: #0f172a; box-shadow: 0 4px 0 #a16207, 0 6px 15px rgba(234, 179, 8, 0.4); }
         .nav-tabs { display: flex; background: #0d1322; border-bottom: 1px solid #1e293b; padding: 10px 8px; gap: 8px; z-index: 40; }
         .tab-btn { flex: 1; padding: 10px 6px; font-size: 13px; background: #1e293b; color: #94a3b8; box-shadow: 0 4px 0 #090d16; }
         .tab-btn.active { background: linear-gradient(180deg, #ff4081 0%, #c51162 100%); color: #fff; box-shadow: 0 4px 0 #7f0037; }
-
         .screen { flex: 1; width: 100%; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 14px; }
         .screen.active { display: flex; }
-
-        .card-start {
-            background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4);
-            padding: 16px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-        }
+        .card-start { background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4); padding: 16px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px; }
         .row { display: flex; gap: 10px; align-items: center; }
         input[type="number"] { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #334155; background: #090d16; font-size: 16px; font-weight: bold; color: #fff; outline: none; user-select: text; }
-        .stream-item { background: #131c31; border: 1px solid #1e293b; padding: 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-
-        /* JONLI EFIR KAMERA OYNASI */
+        .stream-item { background: #131c31; border: 1px solid #1e293b; padding: 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; }
         .live-box { display: none; position: fixed; inset: 0; background: #000; z-index: 50; }
         .v-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
-        .v-item { flex: 1; position: relative; width: 100%; height: 100%; }
+        .v-item { flex: 1; position: relative; width: 100%; height: 100%; overflow: hidden; }
         video { width: 100%; height: 100%; object-fit: cover; background: #050811; }
-        .pause-overlay {
-            display: none; position: absolute; inset: 0; background: rgba(9, 13, 22, 0.88);
-            backdrop-filter: blur(8px); z-index: 18; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-        }
-        .top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 20; gap: 6px; }
-        .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); }
-        .chat { position: absolute; bottom: 82px; left: 12px; width: 76%; max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 19; }
-        .msg { background: rgba(0,0,0,0.65); padding: 6px 11px; border-radius: 12px; font-size: 13px; width: fit-content; }
-        .bottom { position: absolute; bottom: 14px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 25; align-items: center; }
-        .c-input { flex: 1; background: rgba(15,23,42,0.92); border: 1px solid #475569; color: #fff; padding: 11px 12px; border-radius: 16px; outline: none; min-width: 65px; font-size: 13px; }
-        .c-btn-3d { width: 42px; height: 42px; border-radius: 14px; font-size: 17px; flex-shrink: 0; }
-        .heart { position: absolute; bottom: 85px; right: 20px; font-size: 28px; animation: up 2s forwards; pointer-events: none; z-index: 25; }
-        @keyframes up { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-240px); opacity: 0; } }
-        .req-box { position: absolute; top: 55px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 16px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
-
-        /* LIMBO VA OK O'YINLARI */
+        .mirror { transform: scaleX(-1); }
+        .pause-overlay { display: none; position: absolute; inset: 0; background: rgba(7, 11, 20, 0.85); backdrop-filter: blur(10px); z-index: 18; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+        .top-bar { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 25; gap: 6px; }
+        .host-pill { display: flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(10px); padding: 6px 12px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.15); font-size: 12px; font-weight: bold; }
+        .live-dot { width: 8px; height: 8px; background: #ff2d55; border-radius: 50%; box-shadow: 0 0 8px #ff2d55; }
+        .btn-end-live { padding: 8px 14px; border-radius: 20px; font-size: 12px; letter-spacing: 0.3px; }
+        .chat { position: absolute; bottom: 88px; left: 12px; width: 74%; max-height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; z-index: 20; }
+        .msg { background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); padding: 6px 12px; border-radius: 14px; font-size: 13px; width: fit-content; border: 1px solid rgba(255,255,255,0.08); }
+        .bottom-dock { position: absolute; bottom: 14px; left: 10px; right: 10px; display: flex; gap: 7px; z-index: 25; align-items: center; }
+        .c-input { flex: 1; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 11px 14px; border-radius: 22px; outline: none; min-width: 70px; font-size: 13px; }
+        .dock-btn { height: 44px; padding: 0 12px; border-radius: 16px; font-size: 12px; background: linear-gradient(180deg, rgba(30,41,59,0.92), rgba(15,23,42,0.98)); color: #fff; border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 4px 0 #020617, 0 6px 12px rgba(0,0,0,0.5); flex-shrink: 0; }
+        .like-btn-3d { width: 46px; height: 46px; border-radius: 50%; font-size: 20px; flex-shrink: 0; background: linear-gradient(180deg, #ff4b6e 0%, #e11d48 100%); box-shadow: 0 4px 0 #881337, 0 0 16px rgba(244, 63, 94, 0.6); }
+        .tiktok-heart { position: absolute; bottom: 80px; right: 24px; font-size: 30px; pointer-events: none; z-index: 30; animation: tiktokFloat 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+        @keyframes tiktokFloat { 0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; } 30% { transform: translate(-18px, -85px) scale(1.15) rotate(-12deg); opacity: 1; } 65% { transform: translate(14px, -185px) scale(1.25) rotate(12deg); opacity: 0.85; } 100% { transform: translate(-8px, -290px) scale(1.4) rotate(-6deg); opacity: 0; } }
+        .center-pop-heart { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 85px; pointer-events: none; z-index: 35; animation: popHeart 0.8s ease-out forwards; }
+        @keyframes popHeart { 0% { transform: translate(-50%, -50%) scale(0.3) rotate(-15deg); opacity: 1; } 50% { transform: translate(-50%, -50%) scale(1.25) rotate(10deg); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.5) rotate(0deg); opacity: 0; } }
+        .req-box { position: absolute; top: 62px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 16px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
         .limbo-card { background: #131c31; border: 1px solid #1e293b; border-radius: 18px; padding: 16px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
         .limbo-display { font-size: 46px; font-weight: 900; color: #38bdf8; padding: 20px 0; background: #070b14; border-radius: 14px; }
         .limbo-win { color: #00e676 !important; }
@@ -176,24 +155,30 @@
             </div>
         </div>
     </div>
-
-    <div class="live-box" id="liveBox">
+    <div class="live-box" id="liveBox" ondblclick="handleDoubleTap(event)">
         <div class="v-grid">
             <div class="v-item">
-                <video id="vHost" autoplay playsinline></video>
+                <video id="vHost" class="mirror" autoplay playsinline></video>
                 <div class="pause-overlay" id="pauseOverlay">
-                    <div style="font-size:44px;">⏸</div>
+                    <div style="font-size:46px;">⏸</div>
                     <b style="font-size:18px; color:#ffd740;">EFIR PAUZADA</b>
-                    <small style="color:#94a3b8;">Davom etish uchun ▶️ tugmasini bosing</small>
+                    <small style="color:#94a3b8;">Davom etish uchun «▶️ Davom» tugmasini bosing</small>
                 </div>
             </div>
-            <div class="v-item" id="vGuestBox" style="display:none; border-top:2px solid #38bdf8;"><video id="vGuest" autoplay playsinline></video></div>
+            <div class="v-item" id="vGuestBox" style="display:none; border-top:2px solid #38bdf8;"><video id="vGuest" class="mirror" autoplay playsinline></video></div>
         </div>
-        <div class="top">
-            <div class="badge" style="background:rgba(213,0,0,0.88);">🔴 <span id="hName">Efir</span> • ❤️ <span id="likes">0</span></div>
-            <div class="badge" id="earnBadge" style="background:rgba(0,161,82,0.9); display:none;">💰 +0 so'm</div>
-            <div class="badge" id="timerBadge">🆓 Bepul</div>
+
+        <div class="top-bar">
+            <div class="host-pill">
+                <span class="live-dot"></span>
+                <span id="hName">Efir</span>
+                <span>• ❤️ <span id="likes">0</span></span>
+            </div>
+            <div class="host-pill" id="earnBadge" style="background:rgba(0,161,82,0.85); display:none;">💰 +0</div>
+            <div class="host-pill" id="timerBadge">🆓 Bepul</div>
+            <button class="btn-3d btn-3d-red btn-end-live" id="endLiveBtn" onclick="exitLive()">⏹ Tugatish</button>
         </div>
+
         <div class="req-box" id="reqBox">
             <b id="reqTxt" style="color:#ffd740;">🤝 Qo'shilish so'rovi!</b>
             <div class="row">
@@ -201,15 +186,16 @@
                 <button onclick="decGuest()" class="btn-3d btn-3d-red" style="flex:1; padding:9px;">❌ Rad</button>
             </div>
         </div>
+
         <div class="chat" id="chat"></div>
-        <div class="bottom">
-            <input type="text" class="c-input" id="msgInp" placeholder="Koment...">
-            <button class="btn-3d btn-3d-blue c-btn-3d" onclick="sendMsg()">➤</button>
-            <button class="btn-3d btn-3d-gold c-btn-3d" id="pauseBtn" style="display:none;" onclick="togglePause()">⏸</button>
-            <button class="btn-3d btn-3d-glass c-btn-3d" id="flipBtn" style="display:none;" onclick="flipCamera()">🔄</button>
-            <button class="btn-3d btn-3d-gold c-btn-3d" id="joinBtn" style="width:auto; padding:0 10px; font-size:13px; display:none;" onclick="reqJoin()">🤝</button>
-            <button class="btn-3d btn-3d-red c-btn-3d" onclick="sendLike()">❤️</button>
-            <button class="btn-3d btn-3d-red c-btn-3d" title="Efirni to'xtatish" onclick="exitLive()">⏹</button>
+
+        <div class="bottom-dock">
+            <input type="text" class="c-input" id="msgInp" placeholder="Koment yozing..." onkeypress="if(event.key==='Enter') sendMsg()">
+            <button class="btn-3d btn-3d-blue dock-btn" onclick="sendMsg()">➤</button>
+            <button class="btn-3d dock-btn" id="pauseBtn" style="display:none;" onclick="togglePause()">⏸ Pauza</button>
+            <button class="btn-3d dock-btn" id="flipBtn" style="display:none;" onclick="flipCamera()">🔄 Kamera</button>
+            <button class="btn-3d btn-3d-gold dock-btn" id="joinBtn" style="display:none;" onclick="reqJoin()">🤝 Qo'shilish</button>
+            <button class="btn-3d like-btn-3d" onclick="sendLike()">❤️</button>
         </div>
     </div>
 
@@ -230,7 +216,7 @@
         const myName = tg.initDataUnsafe?.user?.first_name || "Ishtirokchi";
         const myId = tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
 
-        let peer = null, stream = null, hostConn = null, conns = [];
+        let peer = null, stream = null, hostConn = null, conns = new Array();
         let mode = '', price = 0, likeCnt = 0, earned = 0, guestPeer = null, guestName = '', sec = 0, tmr = null;
         let useFrontCam = true, isPaused = false;
         let gameBalance = 5000;
@@ -307,10 +293,10 @@
         function renderList() {
             const list = document.getElementById('list');
             list.innerHTML = '';
-            const items = [
+            const items = new Array(
                 { id: 'room_andijon', name: 'Malika (Andijon)', pr: 0 },
                 { id: 'room_toshkent', name: 'Madina (Toshkent)', pr: 500 }
-            ];
+            );
             if (p.get('mode') === 'watch' && p.get('room')) {
                 items.unshift({ id: p.get('room'), name: p.get('name') || 'Jonli Efir', pr: parseInt(p.get('price') || '0') });
             }
@@ -335,33 +321,51 @@
         function addHeart() {
             likeCnt++;
             document.getElementById('likes').innerText = likeCnt;
+            const emojis = new Array('❤️', '💖', '💗', '💕', '🔥', '🧡');
             const h = document.createElement('div');
-            h.className = 'heart';
-            h.innerText = '❤️';
-            document.body.appendChild(h);
-            setTimeout(() => h.remove(), 2000);
+            h.className = 'tiktok-heart';
+            h.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            h.style.right = (18 + Math.random() * 35) + 'px';
+            document.getElementById('liveBox').appendChild(h);
+            setTimeout(() => h.remove(), 2400);
+        }
+
+        function handleDoubleTap(e) {
+            if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
+            const pop = document.createElement('div');
+            pop.className = 'center-pop-heart';
+            pop.innerText = '❤️';
+            document.getElementById('liveBox').appendChild(pop);
+            setTimeout(() => pop.remove(), 800);
+            sendLike();
+            setTimeout(() => addHeart(), 150);
+            setTimeout(() => addHeart(), 300);
         }
 
         function bcast(obj) { conns.forEach(c => { if(c.open) c.send(obj); }); }
 
         async function startHost(room, name, pr) {
-            mode = 'host'; price = pr; likeCnt = 0; earned = 0; isPaused = false;
+            mode = 'host'; price = pr; likeCnt = 0; earned = 0; isPaused = false; useFrontCam = true;
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
+            document.getElementById('endLiveBtn').innerText = '⏹ Tugatish';
             document.getElementById('joinBtn').style.display = 'none';
             document.getElementById('flipBtn').style.display = 'inline-flex';
             document.getElementById('pauseBtn').style.display = 'inline-flex';
-            document.getElementById('pauseBtn').innerText = '⏸';
+            document.getElementById('pauseBtn').innerText = '⏸ Pauza';
             document.getElementById('pauseOverlay').style.display = 'none';
-            document.getElementById('earnBadge').style.display = pr > 0 ? 'block' : 'none';
-            document.getElementById('timerBadge').innerText = pr > 0 ? pr + " so'm/daq" : "🆓 Bepul";
-            document.getElementById('vHost').muted = true;
+            document.getElementById('earnBadge').style.display = pr > 0 ? 'flex' : 'none';
+            document.getElementById('timerBadge').innerText = pr > 0 ? pr + " so'm" : "🆓 Bepul";
+
+            const vEl = document.getElementById('vHost');
+            vEl.muted = true;
+            vEl.classList.add('mirror');
             document.getElementById('chat').innerHTML = '';
 
             try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? "user" : "environment" }, audio: true });
-                document.getElementById('vHost').srcObject = stream;
-                addMsg("", "🟢 Kamerangiz yoqildi! Efir ketmoqda.", true);
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                vEl.srcObject = stream;
+                addMsg("", "🟢 Kamerangiz yoqildi! Efir boshlandi.", true);
             } catch (e) {
                 addMsg("", "❌ Kameraga ruxsat berilmadi!", true);
                 return;
@@ -380,7 +384,7 @@
                             document.getElementById('reqBox').style.display = 'flex';
                         } else if (d.t === 'pay' && pr > 0) {
                             earned += Math.floor(pr * 0.8);
-                            document.getElementById('earnBadge').innerText = `💰 +${earned} so'm`;
+                            document.getElementById('earnBadge').innerText = `💰 +${earned}`;
                         }
                     });
                 });
@@ -396,19 +400,15 @@
             } catch (err) {}
         }
 
-        // Efirni pauza qilish / davom ettirish
         function togglePause() {
             if (!stream) return;
             isPaused = !isPaused;
             stream.getVideoTracks().forEach(t => t.enabled = !isPaused);
             stream.getAudioTracks().forEach(t => t.enabled = !isPaused);
             document.getElementById('pauseOverlay').style.display = isPaused ? 'flex' : 'none';
-            document.getElementById('pauseBtn').innerText = isPaused ? '▶️' : '⏸';
+            document.getElementById('pauseBtn').innerText = isPaused ? '▶️ Davom' : '⏸ Pauza';
             bcast({ t: 'pause', state: isPaused });
-            addMsg("", isPaused ? "⏸ Efir vaqtincha pauzaga qo'yildi." : "▶️ Efir davom etmoqda.", true);
         }
-
-        // Qayta ruxsat so'ramasdan oldi va orqa kameraga o'tish
         async function flipCamera() {
             if (!stream) return;
             useFrontCam = !useFrontCam;
@@ -437,6 +437,9 @@
                 stream.addTrack(newVideoTrack);
 
                 const vEl = document.getElementById('vHost');
+                if (useFrontCam) vEl.classList.add('mirror');
+                else vEl.classList.remove('mirror');
+
                 vEl.srcObject = null;
                 vEl.srcObject = stream;
                 await vEl.play();
@@ -455,6 +458,7 @@
                 addMsg("", "⚠️ Kamera almashtirishda xatolik: " + e.message, true);
             }
         }
+
         function accGuest() {
             document.getElementById('reqBox').style.display = 'none';
             if (guestPeer) { bcast({ t: 'acc', id: guestPeer }); addMsg("", `✅ ${guestName} qo'shildi!`, true); }
@@ -465,12 +469,14 @@
             mode = 'watch'; price = pr; likeCnt = 0; sec = 0;
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
+            document.getElementById('endLiveBtn').innerText = '✕ Chiqish';
             document.getElementById('earnBadge').style.display = 'none';
             document.getElementById('flipBtn').style.display = 'none';
             document.getElementById('pauseBtn').style.display = 'none';
             document.getElementById('pauseOverlay').style.display = 'none';
             document.getElementById('joinBtn').style.display = 'inline-flex';
             document.getElementById('timerBadge').innerText = pr === 0 ? "🆓 Bepul" : "⏳ 5s Tekin";
+            document.getElementById('vHost').classList.remove('mirror');
             document.getElementById('chat').innerHTML = '';
             addMsg("", `⏳ ${name} efiriga ulanmoqda...`, true);
 
@@ -500,7 +506,7 @@
                             sec++;
                             if (sec <= 5) document.getElementById('timerBadge').innerText = `⏳ Tekin: ${5-sec}s`;
                             else {
-                                document.getElementById('timerBadge').innerText = `💳 ${pr} so'm/daq`;
+                                document.getElementById('timerBadge').innerText = `💳 ${pr} so'm`;
                                 if ((sec-5)%60===1 && hostConn?.open) hostConn.send({t:'pay'});
                             }
                         }, 1000);
@@ -535,13 +541,12 @@
             document.getElementById('liveBox').style.display = 'none';
             renderList();
         }
-
-        const players = [
+        const players = new Array(
             { name: "Malika, 21", emoji: "👩" }, { name: "Madina, 23", emoji: "👩" },
             { name: "Sevara, 20", emoji: "👩" }, { name: "Zarina, 24", emoji: "👩" },
             { name: "Nilufar, 22", emoji: "👩" }, { name: "Shahzoda, 19", emoji: "👩" }
-        ];
-        const gifts = [
+        );
+        const gifts = new Array(
             { id: "g1", name: "🌸 Gul", pr: 0 }, { id: "g2", name: "🍫 Shokolad", pr: 0 },
             { id: "g3", name: "☕ Choy", pr: 0 }, { id: "g4", name: "🎈 Sharik", pr: 0 },
             { id: "g5", name: "🍬 Konfet", pr: 0 }, { id: "g6", name: "🌹 Atirgul", pr: 500 },
@@ -550,7 +555,7 @@
             { id: "g11", name: "💍 Uzuk", pr: 3000 }, { id: "g12", name: "👑 Toj", pr: 3500 },
             { id: "g13", name: "📱 Telefon", pr: 4000 }, { id: "g14", name: "💎 Olmos", pr: 4500 },
             { id: "g15", name: "🚘 Malibu", pr: 5000 }
-        ];
+        );
 
         let currentDeg = 0, wheelDeg = 0, selectedPlayer = null, audioCtx = null, musicPlaying = false, musicTimer = null;
         let currentCardVal = 7;
@@ -636,7 +641,8 @@
                 c.innerHTML = `<b>${g.name}</b><br><small style="color:#38bdf8;">${g.pr === 0 ? 'Bepul' : g.pr + ' so\'m'}</small>`;
                 c.onclick = () => {
                     if (g.pr > 0) {
-                        if (gameBalance < g.pr) { alert("Balans yetarli emas!"); return; }                         gameBalance -= g.pr;
+                        if (gameBalance < g.pr) { alert("Balans yetarli emas!"); return; }
+                        gameBalance -= g.pr;
                         updateBalUI();
                     }
                     alert(`✅ ${selectedPlayer.name} ga ${g.name} yuborildi!`);
@@ -669,10 +675,8 @@
                 osc.frequency.value = notes[step % notes.length];
                 gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.45);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.45);
                 step++;
             }, 450);
         }
@@ -684,4 +688,3 @@
     </script>
 </body>
 </html>
-
