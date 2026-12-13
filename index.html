@@ -9,23 +9,17 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
         body { background: #090d16; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-
-        /* Tepa menyu */
         .nav-tabs { display: flex; background: #0f172a; border-bottom: 1px solid #1e293b; padding: 8px; gap: 6px; z-index: 40; }
-        .tab-btn { flex: 1; padding: 9px 6px; border: none; border-radius: 10px; font-weight: bold; font-size: 12px; background: #1e293b; color: #94a3b8; cursor: pointer; }
+        .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 10px; font-weight: bold; font-size: 13px; background: #1e293b; color: #94a3b8; cursor: pointer; }
         .tab-btn.active { background: linear-gradient(135deg, #ef4444, #db2777); color: #fff; }
-
         .screen { flex: 1; width: 100%; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
         .screen.active { display: flex; }
-
-        /* JONLI EFIR */
         .card-start { background: linear-gradient(135deg, #ef4444, #db2777); padding: 15px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
         .row { display: flex; gap: 8px; align-items: center; }
         input[type="number"] { flex: 1; padding: 11px; border-radius: 10px; border: none; font-size: 15px; font-weight: bold; color: #000; outline: none; user-select: text; }
         .btn-start { background: #fff; color: #e11d48; border: none; padding: 11px 16px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
         .stream-item { background: #1e293b; padding: 13px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
         .btn-watch { background: #ef4444; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: bold; }
-
         .live-box { display: none; position: fixed; inset: 0; background: #000; z-index: 50; }
         .v-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
         .v-item { flex: 1; position: relative; width: 100%; height: 100%; }
@@ -40,19 +34,15 @@
         .heart { position: absolute; bottom: 80px; right: 20px; font-size: 28px; animation: up 2s forwards; pointer-events: none; z-index: 25; }
         @keyframes up { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-240px); opacity: 0; } }
         .req-box { position: absolute; top: 55px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 14px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
-
-        /* LIMBO O'YINI (TRONPICK USLUBIDA) */
         .limbo-card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
-        .limbo-display { font-size: 48px; font-weight: 900; color: #38bdf8; padding: 22px 0; background: #090d16; border-radius: 14px; border: 1px solid #1e293b; letter-spacing: 1px; }
-        .limbo-win { color: #22c55e !important; text-shadow: 0 0 20px rgba(34, 197, 94, 0.5); }
-        .limbo-lose { color: #ef4444 !important; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
+        .limbo-display { font-size: 48px; font-weight: 900; color: #38bdf8; padding: 22px 0; background: #090d16; border-radius: 14px; }
+        .limbo-win { color: #22c55e !important; }
+        .limbo-lose { color: #ef4444 !important; }
         .limbo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
         .limbo-box { background: #0f172a; padding: 10px; border-radius: 12px; border: 1px solid #334155; }
         .limbo-box label { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 4px; }
         .limbo-box input { width: 100%; background: transparent; border: none; color: #fff; font-size: 16px; font-weight: bold; outline: none; user-select: text; }
         .btn-bet { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; padding: 14px; border-radius: 14px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
-
-        /* ODNOKLASSNIKI O'YINLARI */
         .game-subtabs { display: flex; gap: 6px; }
         .sub-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-size: 12px; font-weight: bold; cursor: pointer; }
         .sub-btn.active { background: #38bdf8; color: #000; border-color: #38bdf8; }
@@ -60,10 +50,10 @@
         .player-seat { position: absolute; width: 62px; text-align: center; font-size: 10px; font-weight: bold; }
         .player-avatar { width: 38px; height: 38px; border-radius: 50%; background: #334155; margin: 0 auto 2px; display: flex; align-items: center; justify-content: center; font-size: 17px; border: 2px solid #ec4899; }
         .bottle { font-size: 50px; transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1); cursor: pointer; z-index: 10; }
-        .wheel { width: 220px; height: 220px; margin: 10px auto; border-radius: 50%; border: 5px solid #facc15; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #22c55e 120deg 180deg, #a855f7 180deg 240deg, #f97316 240deg 300deg, #ec4899 300deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 3.5s cubic-bezier(0.1, 0.9, 0.2, 1); position: relative; }
+        .wheel { width: 220px; height: 220px; margin: 10px auto; border-radius: 50%; border: 5px solid #facc15; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #22c55e 120deg 180deg, #a855f7 180deg 240deg, #f97316 240deg 300deg, #ec4899 300deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 3.5s cubic-bezier(0.1, 0.9, 0.2, 1); }
         .wheel-center { width: 54px; height: 54px; background: #0f172a; border-radius: 50%; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
         .card-deck { display: flex; justify-content: center; gap: 16px; margin: 15px 0; }
-        .playing-card { width: 95px; height: 135px; background: #fff; color: #0f172a; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+        .playing-card { width: 95px; height: 135px; background: #fff; color: #0f172a; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; }
         .music-bar { background: #1e293b; padding: 9px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
         .gift-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; padding: 16px; flex-direction: column; justify-content: flex-end; }
         .gift-sheet { background: #0f172a; border-radius: 20px; padding: 16px; max-height: 75vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; border: 1px solid #334155; }
@@ -78,7 +68,6 @@
         <button class="tab-btn" id="tabOk" onclick="switchTab('ok')">🍾 OK O'yinlar</button>
     </div>
 
-    <!-- 1. JONLI EFIR LOBBY -->
     <div class="screen active" id="screenLive">
         <div class="card-start">
             <b>🎥 O'zingiz Jonli Efir oching!</b>
@@ -92,18 +81,15 @@
         <div id="list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
 
-    <!-- 2. LIMBO O'YINI (TRONPICK USLUBIDA) -->
     <div class="screen" id="screenLimbo">
         <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:10px 14px; border-radius:12px;">
             <span style="font-size:13px; color:#94a3b8;">O'yin balansi:</span>
             <b style="color:#22c55e; font-size:16px;"><span id="limboBal">5000</span> so'm</b>
         </div>
-
         <div class="limbo-card">
             <div style="font-size:13px; color:#94a3b8;">Maqsadli koeffitsientdan yuqori tushsa yutasiz!</div>
             <div class="limbo-display" id="limboResult">1.00x</div>
             <div id="limboMsg" style="font-size:13px; font-weight:bold; min-height:18px; color:#facc15;"></div>
-
             <div class="limbo-grid">
                 <div class="limbo-box">
                     <label>Tikish summasi (so'm)</label>
@@ -114,30 +100,24 @@
                     <input type="number" id="limboTarget" value="2.00" step="0.1" min="1.10">
                 </div>
             </div>
-
             <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8;">
                 <span>Yutish ehtimoli: <b id="winChance" style="color:#fff;">49.5%</b></span>
                 <span>Taxminiy yutuq: <b id="estWin" style="color:#22c55e;">1000 so'm</b></span>
             </div>
-
             <button class="btn-bet" onclick="playLimbo()">🚀 TIKISH (BET)</button>
         </div>
     </div>
 
-    <!-- 3. ODNOKLASSNIKI O'YINLARI -->
     <div class="screen" id="screenOk">
         <div class="music-bar">
             <div>🎵 <b>Davra musiqasi</b> • <small id="musicStatus" style="color:#94a3b8;">O'chiq</small></div>
             <button onclick="toggleMusic()" id="musicBtn" style="background:#38bdf8;color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;">▶️ Yoqish</button>
         </div>
-
         <div class="game-subtabs">
             <button class="sub-btn active" id="subBottle" onclick="switchOkGame('bottle')">🍾 Butilka</button>
             <button class="sub-btn" id="subWheel" onclick="switchOkGame('wheel')">🎡 Baraban</button>
             <button class="sub-btn" id="subCards" onclick="switchOkGame('cards')">🃏 Karta</button>
         </div>
-
-        <!-- 3A. BUTILKA -->
         <div id="okBottleBox">
             <div class="game-table" id="gameTable">
                 <div class="bottle" id="bottleEl" onclick="spinBottle()">🍾</div>
@@ -146,18 +126,14 @@
             <button class="btn-bet" style="background:linear-gradient(135deg,#38bdf8,#2563eb);" onclick="spinBottle()">🍾 Butilkani aylantirish</button>
             <button id="openGiftBtn" onclick="openGiftModal()" style="display:none; margin-top:8px; width:100%; background:#ec4899; color:#fff; border:none; padding:12px; border-radius:14px; font-weight:bold;">🎁 Sovg'a yuborish (5 bepul / 10 pullik)</button>
         </div>
-
-        <!-- 3B. BAXT G'ILDIRAGI (BARABAN) -->
         <div id="okWheelBox" style="display:none; text-align:center;">
             <div style="font-size:22px; color:#facc15;">▼</div>
             <div class="wheel" id="wheelEl"><div class="wheel-center">OK</div></div>
-            <div id="wheelResult" style="font-size:14px; color:#22c55e; font-weight:bold; margin:10px 0;">Barabanni aylantiring va bonus yuting!</div>
+            <div id="wheelResult" style="font-size:14px; color:#22c55e; font-weight:bold; margin:10px 0;">Barabanni aylantiring!</div>
             <button class="btn-bet" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="spinWheel()">🎡 Barabanni aylantirish</button>
         </div>
-
-        <!-- 3C. KARTA O'YINI (KATTA YOKI KICHIK) -->
         <div id="okCardsBox" style="display:none; text-align:center;">
-            <div style="font-size:13px; color:#94a3b8; margin-top:6px;">Keyingi karta ochiq turgan kartadan <b>Katta</b> yoki <b>Kichik</b> chiqishini toping!</div>
+            <div style="font-size:13px; color:#94a3b8; margin-top:6px;">Keyingi karta ochiq kartadan <b>Katta</b> yoki <b>Kichik</b> chiqishini toping!</div>
             <div class="card-deck">
                 <div class="playing-card" id="currCard">7 ♦️</div>
                 <div class="playing-card" id="nextCard" style="background:#1e293b; color:#38bdf8; border:2px dashed #38bdf8;">?</div>
@@ -170,7 +146,6 @@
         </div>
     </div>
 
-    <!-- JONLI EFIR KAMERA OYNASI -->
     <div class="live-box" id="liveBox">
         <div class="v-grid">
             <div class="v-item"><video id="vHost" autoplay playsinline></video></div>
@@ -199,7 +174,6 @@
         </div>
     </div>
 
-    <!-- SOVG'ALAR OYNASI -->
     <div class="gift-modal" id="giftModal">
         <div class="gift-sheet">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -237,7 +211,6 @@
 
         function updateBalUI() { document.getElementById('limboBal').innerText = gameBalance; }
 
-        // ================= TRONPICK USLUBIDAGI LIMBO O'YINI =================
         function updateLimboCalc() {
             const bet = parseFloat(document.getElementById('limboBet').value) || 0;
             const target = parseFloat(document.getElementById('limboTarget').value) || 2.0;
@@ -257,7 +230,6 @@
             gameBalance -= bet;
             updateBalUI();
 
-            // Provably-fair uslubida natija generatsiyasi
             const r = Math.random();
             const crashPoint = Math.max(1.00, parseFloat((0.99 / (1 - r)).toFixed(2)));
             const resEl = document.getElementById('limboResult');
@@ -286,8 +258,6 @@
                 }
             }, 45);
         }
-
-        // ================= JONLI EFIR VA KAMERA =================
         document.getElementById('startBtn').onclick = function() {
             const val = parseInt(document.getElementById('priceInp').value);
             if (isNaN(val) || val < 0 || val > 1000) { alert("0 dan 1000 gacha raqam kiriting!"); return; }
@@ -396,6 +366,7 @@
                 document.getElementById('vHost').srcObject = stream;
             } catch (e) {}
         }
+
         function accGuest() {
             document.getElementById('reqBox').style.display = 'none';
             if (guestPeer) { bcast({ t: 'acc', id: guestPeer }); addMsg("", `✅ ${guestName} qo'shildi!`, true); }
@@ -472,8 +443,6 @@
             document.getElementById('liveBox').style.display = 'none';
             renderList();
         }
-
-        // ================= ODNOKLASSNIKI O'YINLARI =================
         const players = [
             { name: "Malika, 21", emoji: "👩" }, { name: "Madina, 23", emoji: "👩" },
             { name: "Sevara, 20", emoji: "👩" }, { name: "Zarina, 24", emoji: "👩" },
@@ -608,10 +577,8 @@
                 osc.frequency.value = notes[step % notes.length];
                 gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.45);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.45);
                 step++;
             }, 450);
         }
