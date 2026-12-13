@@ -3,41 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jonli Efir</title>
+    <title>Live & Games App</title>
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
-        body { background: #090d16; color: #fff; width: 100vw; height: 100vh; overflow: hidden; }
-        .lobby { width: 100%; height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
-        .card-start { background: linear-gradient(135deg, #ef4444, #db2777); padding: 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
-        .row { display: flex; gap: 8px; }
-        input[type="number"] { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 16px; font-weight: bold; color: #000; }
-        .btn-start { background: #fff; color: #e11d48; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
-        .stream-item { background: #1e293b; padding: 14px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
+        body { background: #090d16; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+        /* Tepa menyu */
+        .nav-tabs { display: flex; background: #0f172a; border-bottom: 1px solid #1e293b; padding: 8px; gap: 6px; z-index: 40; }
+        .tab-btn { flex: 1; padding: 9px 6px; border: none; border-radius: 10px; font-weight: bold; font-size: 12px; background: #1e293b; color: #94a3b8; cursor: pointer; }
+        .tab-btn.active { background: linear-gradient(135deg, #ef4444, #db2777); color: #fff; }
+
+        .screen { flex: 1; width: 100%; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
+        .screen.active { display: flex; }
+
+        /* JONLI EFIR */
+        .card-start { background: linear-gradient(135deg, #ef4444, #db2777); padding: 15px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .row { display: flex; gap: 8px; align-items: center; }
+        input[type="number"] { flex: 1; padding: 11px; border-radius: 10px; border: none; font-size: 15px; font-weight: bold; color: #000; outline: none; user-select: text; }
+        .btn-start { background: #fff; color: #e11d48; border: none; padding: 11px 16px; border-radius: 10px; font-weight: bold; font-size: 14px; cursor: pointer; }
+        .stream-item { background: #1e293b; padding: 13px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
         .btn-watch { background: #ef4444; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: bold; }
-        .live-box { display: none; width: 100%; height: 100%; position: relative; background: #000; }
+
+        .live-box { display: none; position: fixed; inset: 0; background: #000; z-index: 50; }
         .v-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
         .v-item { flex: 1; position: relative; width: 100%; height: 100%; }
-        video { width: 100%; height: 100%; object-fit: cover; background: #111; }
+        video { width: 100%; height: 100%; object-fit: cover; background: #000; }
         .top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 20; gap: 6px; }
         .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; background: rgba(0,0,0,0.7); }
         .chat { position: absolute; bottom: 75px; left: 12px; width: 75%; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 15; }
-        .msg { background: rgba(0,0,0,0.6); padding: 6px 10px; border-radius: 12px; font-size: 13px; width: fit-content; }
-        .bottom { position: absolute; bottom: 14px; left: 12px; right: 12px; display: flex; gap: 8px; z-index: 20; }
-        .c-input { flex: 1; background: #1e293b; border: 1px solid #475569; color: #fff; padding: 10px 14px; border-radius: 20px; outline: none; }
-        .c-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .msg { background: rgba(0,0,0,0.65); padding: 6px 10px; border-radius: 12px; font-size: 13px; width: fit-content; }
+        .bottom { position: absolute; bottom: 14px; left: 12px; right: 12px; display: flex; gap: 6px; z-index: 20; }
+        .c-input { flex: 1; background: rgba(30,41,59,0.9); border: 1px solid #475569; color: #fff; padding: 10px 12px; border-radius: 20px; outline: none; min-width: 80px; }
+        .c-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
         .heart { position: absolute; bottom: 80px; right: 20px; font-size: 28px; animation: up 2s forwards; pointer-events: none; z-index: 25; }
         @keyframes up { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-240px); opacity: 0; } }
         .req-box { position: absolute; top: 55px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 14px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
+
+        /* LIMBO O'YINI (TRONPICK USLUBIDA) */
+        .limbo-card { background: #1e293b; border: 1px solid #334155; border-radius: 18px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 14px; }
+        .limbo-display { font-size: 48px; font-weight: 900; color: #38bdf8; padding: 22px 0; background: #090d16; border-radius: 14px; border: 1px solid #1e293b; letter-spacing: 1px; }
+        .limbo-win { color: #22c55e !important; text-shadow: 0 0 20px rgba(34, 197, 94, 0.5); }
+        .limbo-lose { color: #ef4444 !important; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
+        .limbo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+        .limbo-box { background: #0f172a; padding: 10px; border-radius: 12px; border: 1px solid #334155; }
+        .limbo-box label { font-size: 11px; color: #94a3b8; display: block; margin-bottom: 4px; }
+        .limbo-box input { width: 100%; background: transparent; border: none; color: #fff; font-size: 16px; font-weight: bold; outline: none; user-select: text; }
+        .btn-bet { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; padding: 14px; border-radius: 14px; font-weight: bold; font-size: 16px; cursor: pointer; width: 100%; }
+
+        /* ODNOKLASSNIKI O'YINLARI */
+        .game-subtabs { display: flex; gap: 6px; }
+        .sub-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .sub-btn.active { background: #38bdf8; color: #000; border-color: #38bdf8; }
+        .game-table { position: relative; width: 260px; height: 260px; margin: 10px auto; border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); border: 3px solid #38bdf8; display: flex; align-items: center; justify-content: center; }
+        .player-seat { position: absolute; width: 62px; text-align: center; font-size: 10px; font-weight: bold; }
+        .player-avatar { width: 38px; height: 38px; border-radius: 50%; background: #334155; margin: 0 auto 2px; display: flex; align-items: center; justify-content: center; font-size: 17px; border: 2px solid #ec4899; }
+        .bottle { font-size: 50px; transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1); cursor: pointer; z-index: 10; }
+        .wheel { width: 220px; height: 220px; margin: 10px auto; border-radius: 50%; border: 5px solid #facc15; background: conic-gradient(#ef4444 0deg 60deg, #3b82f6 60deg 120deg, #22c55e 120deg 180deg, #a855f7 180deg 240deg, #f97316 240deg 300deg, #ec4899 300deg 360deg); display: flex; align-items: center; justify-content: center; transition: transform 3.5s cubic-bezier(0.1, 0.9, 0.2, 1); position: relative; }
+        .wheel-center { width: 54px; height: 54px; background: #0f172a; border-radius: 50%; border: 3px solid #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+        .card-deck { display: flex; justify-content: center; gap: 16px; margin: 15px 0; }
+        .playing-card { width: 95px; height: 135px; background: #fff; color: #0f172a; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 32px; font-weight: bold; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+        .music-bar { background: #1e293b; padding: 9px 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .gift-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; padding: 16px; flex-direction: column; justify-content: flex-end; }
+        .gift-sheet { background: #0f172a; border-radius: 20px; padding: 16px; max-height: 75vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; border: 1px solid #334155; }
+        .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .gift-card { background: #1e293b; padding: 10px; border-radius: 12px; text-align: center; cursor: pointer; border: 1px solid #334155; font-size: 13px; }
     </style>
 </head>
 <body>
-    <div class="lobby" id="lobby">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3>🔴 Jonli Efirlar Xonasi</h3>
-            <button onclick="tg.close()" style="background:#334155;color:#fff;border:none;padding:8px 12px;border-radius:8px;">Yopish</button>
-        </div>
+    <div class="nav-tabs">
+        <button class="tab-btn active" id="tabLive" onclick="switchTab('live')">🔴 Jonli Efir</button>
+        <button class="tab-btn" id="tabLimbo" onclick="switchTab('limbo')">🚀 Limbo</button>
+        <button class="tab-btn" id="tabOk" onclick="switchTab('ok')">🍾 OK O'yinlar</button>
+    </div>
+
+    <!-- 1. JONLI EFIR LOBBY -->
+    <div class="screen active" id="screenLive">
         <div class="card-start">
             <b>🎥 O'zingiz Jonli Efir oching!</b>
             <small>Bepul uchun 0, pullik uchun 1-1000 so'm yozing:</small>
@@ -50,6 +92,85 @@
         <div id="list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
 
+    <!-- 2. LIMBO O'YINI (TRONPICK USLUBIDA) -->
+    <div class="screen" id="screenLimbo">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:10px 14px; border-radius:12px;">
+            <span style="font-size:13px; color:#94a3b8;">O'yin balansi:</span>
+            <b style="color:#22c55e; font-size:16px;"><span id="limboBal">5000</span> so'm</b>
+        </div>
+
+        <div class="limbo-card">
+            <div style="font-size:13px; color:#94a3b8;">Maqsadli koeffitsientdan yuqori tushsa yutasiz!</div>
+            <div class="limbo-display" id="limboResult">1.00x</div>
+            <div id="limboMsg" style="font-size:13px; font-weight:bold; min-height:18px; color:#facc15;"></div>
+
+            <div class="limbo-grid">
+                <div class="limbo-box">
+                    <label>Tikish summasi (so'm)</label>
+                    <input type="number" id="limboBet" value="500" min="100">
+                </div>
+                <div class="limbo-box">
+                    <label>Maqsad (Target Multiplier)</label>
+                    <input type="number" id="limboTarget" value="2.00" step="0.1" min="1.10">
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:#94a3b8;">
+                <span>Yutish ehtimoli: <b id="winChance" style="color:#fff;">49.5%</b></span>
+                <span>Taxminiy yutuq: <b id="estWin" style="color:#22c55e;">1000 so'm</b></span>
+            </div>
+
+            <button class="btn-bet" onclick="playLimbo()">🚀 TIKISH (BET)</button>
+        </div>
+    </div>
+
+    <!-- 3. ODNOKLASSNIKI O'YINLARI -->
+    <div class="screen" id="screenOk">
+        <div class="music-bar">
+            <div>🎵 <b>Davra musiqasi</b> • <small id="musicStatus" style="color:#94a3b8;">O'chiq</small></div>
+            <button onclick="toggleMusic()" id="musicBtn" style="background:#38bdf8;color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px;">▶️ Yoqish</button>
+        </div>
+
+        <div class="game-subtabs">
+            <button class="sub-btn active" id="subBottle" onclick="switchOkGame('bottle')">🍾 Butilka</button>
+            <button class="sub-btn" id="subWheel" onclick="switchOkGame('wheel')">🎡 Baraban</button>
+            <button class="sub-btn" id="subCards" onclick="switchOkGame('cards')">🃏 Karta</button>
+        </div>
+
+        <!-- 3A. BUTILKA -->
+        <div id="okBottleBox">
+            <div class="game-table" id="gameTable">
+                <div class="bottle" id="bottleEl" onclick="spinBottle()">🍾</div>
+            </div>
+            <div id="gameResult" style="text-align:center; font-size:14px; color:#facc15; margin-bottom:10px; font-weight:bold;">Butilkani aylantiring!</div>
+            <button class="btn-bet" style="background:linear-gradient(135deg,#38bdf8,#2563eb);" onclick="spinBottle()">🍾 Butilkani aylantirish</button>
+            <button id="openGiftBtn" onclick="openGiftModal()" style="display:none; margin-top:8px; width:100%; background:#ec4899; color:#fff; border:none; padding:12px; border-radius:14px; font-weight:bold;">🎁 Sovg'a yuborish (5 bepul / 10 pullik)</button>
+        </div>
+
+        <!-- 3B. BAXT G'ILDIRAGI (BARABAN) -->
+        <div id="okWheelBox" style="display:none; text-align:center;">
+            <div style="font-size:22px; color:#facc15;">▼</div>
+            <div class="wheel" id="wheelEl"><div class="wheel-center">OK</div></div>
+            <div id="wheelResult" style="font-size:14px; color:#22c55e; font-weight:bold; margin:10px 0;">Barabanni aylantiring va bonus yuting!</div>
+            <button class="btn-bet" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="spinWheel()">🎡 Barabanni aylantirish</button>
+        </div>
+
+        <!-- 3C. KARTA O'YINI (KATTA YOKI KICHIK) -->
+        <div id="okCardsBox" style="display:none; text-align:center;">
+            <div style="font-size:13px; color:#94a3b8; margin-top:6px;">Keyingi karta ochiq turgan kartadan <b>Katta</b> yoki <b>Kichik</b> chiqishini toping!</div>
+            <div class="card-deck">
+                <div class="playing-card" id="currCard">7 ♦️</div>
+                <div class="playing-card" id="nextCard" style="background:#1e293b; color:#38bdf8; border:2px dashed #38bdf8;">?</div>
+            </div>
+            <div id="cardResult" style="font-size:14px; color:#facc15; font-weight:bold; margin-bottom:10px;">Tanlang:</div>
+            <div class="row">
+                <button class="btn-bet" style="background:#ef4444;" onclick="guessCard('low')">⬇️ Kichik</button>
+                <button class="btn-bet" style="background:#22c55e;" onclick="guessCard('high')">⬆️ Katta</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JONLI EFIR KAMERA OYNASI -->
     <div class="live-box" id="liveBox">
         <div class="v-grid">
             <div class="v-item"><video id="vHost" autoplay playsinline></video></div>
@@ -69,15 +190,27 @@
         </div>
         <div class="chat" id="chat"></div>
         <div class="bottom">
-            <input type="text" class="c-input" id="msgInp" placeholder="Koment yozing...">
+            <input type="text" class="c-input" id="msgInp" placeholder="Koment...">
             <button class="c-btn" style="background:#38bdf8;color:#000;" onclick="sendMsg()">➤</button>
-            <button class="c-btn" id="joinBtn" style="background:#facc15;color:#000;width:auto;padding:0 10px;border-radius:20px;font-size:12px;font-weight:bold;display:none;" onclick="reqJoin()">🤝 Qo'shilish</button>
+            <button class="c-btn" id="flipBtn" style="background:#334155;color:#fff;display:none;" onclick="flipCamera()">🔄</button>
+            <button class="c-btn" id="joinBtn" style="background:#facc15;color:#000;width:auto;padding:0 10px;border-radius:20px;font-size:12px;font-weight:bold;display:none;" onclick="reqJoin()">🤝</button>
             <button class="c-btn" style="background:#ff2d55;color:#fff;" onclick="sendLike()">❤️</button>
             <button class="c-btn" style="background:#ef4444;color:#fff;" onclick="exitLive()">✕</button>
         </div>
     </div>
+
+    <!-- SOVG'ALAR OYNASI -->
+    <div class="gift-modal" id="giftModal">
+        <div class="gift-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <b>🎁 Sovg'a tanlang (<span id="giftTargetName"></span>):</b>
+                <button onclick="closeGiftModal()" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;">✕</button>
+            </div>
+            <div class="gift-grid" id="giftGrid"></div>
+        </div>
+    </div>
     <script>
-        const tg = window.Telegram ? window.Telegram.WebApp : { expand:()=>{}, close:()=>{}, initDataUnsafe:{} };
+        const tg = window.Telegram ? window.Telegram.WebApp : { expand:()=>{}, close:()=>{}, sendData:()=>{}, initDataUnsafe:{} };
         tg.expand();
 
         const p = new URLSearchParams(window.location.search);
@@ -85,8 +218,76 @@
         const myId = tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
 
         let peer = null, stream = null, hostConn = null, conns = [];
-        let mode = '', price = 0, likeCnt = 0, earned = 0, guestPeer = null, guestName = '', sec = 0, tmr = null;
+        let mode = '', price = 0, likeCnt = 0, earned = 0, guestPeer = null, guestName = '', sec = 0, tmr = null, useFrontCam = true;
+        let gameBalance = 5000;
 
+        function switchTab(tab) {
+            ['Live', 'Limbo', 'Ok'].forEach(t => {
+                document.getElementById('tab' + t).classList.toggle('active', t.toLowerCase() === tab);
+                document.getElementById('screen' + t).classList.toggle('active', t.toLowerCase() === tab);
+            });
+        }
+
+        function switchOkGame(g) {
+            ['Bottle', 'Wheel', 'Cards'].forEach(x => {
+                document.getElementById('sub' + x).classList.toggle('active', x.toLowerCase() === g);
+                document.getElementById('ok' + x + 'Box').style.display = x.toLowerCase() === g ? 'block' : 'none';
+            });
+        }
+
+        function updateBalUI() { document.getElementById('limboBal').innerText = gameBalance; }
+
+        // ================= TRONPICK USLUBIDAGI LIMBO O'YINI =================
+        function updateLimboCalc() {
+            const bet = parseFloat(document.getElementById('limboBet').value) || 0;
+            const target = parseFloat(document.getElementById('limboTarget').value) || 2.0;
+            const chance = Math.min(98, Math.max(1, (99 / target))).toFixed(1);
+            document.getElementById('winChance').innerText = chance + "%";
+            document.getElementById('estWin').innerText = Math.floor(bet * target) + " so'm";
+        }
+        document.getElementById('limboBet').oninput = updateLimboCalc;
+        document.getElementById('limboTarget').oninput = updateLimboCalc;
+
+        function playLimbo() {
+            const bet = parseInt(document.getElementById('limboBet').value);
+            const target = parseFloat(document.getElementById('limboTarget').value);
+            if (!bet || bet < 100 || bet > gameBalance) { alert("Balans yetarli emas yoki tikish summasi noto'g'ri!"); return; }
+            if (!target || target < 1.1) { alert("Maqsadli koeffitsient kamida 1.10x bo'lishi kerak!"); return; }
+
+            gameBalance -= bet;
+            updateBalUI();
+
+            // Provably-fair uslubida natija generatsiyasi
+            const r = Math.random();
+            const crashPoint = Math.max(1.00, parseFloat((0.99 / (1 - r)).toFixed(2)));
+            const resEl = document.getElementById('limboResult');
+            const msgEl = document.getElementById('limboMsg');
+
+            resEl.className = 'limbo-display';
+            let step = 0;
+            const anim = setInterval(() => {
+                step++;
+                resEl.innerText = (1 + Math.random() * (crashPoint > 5 ? 5 : crashPoint)).toFixed(2) + "x";
+                if (step >= 10) {
+                    clearInterval(anim);
+                    resEl.innerText = crashPoint.toFixed(2) + "x";
+                    if (crashPoint >= target) {
+                        const winAmt = Math.floor(bet * target);
+                        gameBalance += winAmt;
+                        updateBalUI();
+                        resEl.classList.add('limbo-win');
+                        msgEl.style.color = '#22c55e';
+                        msgEl.innerText = `🎉 YUTUQ! +${winAmt} so'm qo'shildi!`;
+                    } else {
+                        resEl.classList.add('limbo-lose');
+                        msgEl.style.color = '#ef4444';
+                        msgEl.innerText = `💥 Yutqazdingiz (${crashPoint.toFixed(2)}x < ${target.toFixed(2)}x)`;
+                    }
+                }
+            }, 45);
+        }
+
+        // ================= JONLI EFIR VA KAMERA =================
         document.getElementById('startBtn').onclick = function() {
             const val = parseInt(document.getElementById('priceInp').value);
             if (isNaN(val) || val < 0 || val > 1000) { alert("0 dan 1000 gacha raqam kiriting!"); return; }
@@ -135,19 +336,25 @@
 
         async function startHost(room, name, pr) {
             mode = 'host'; price = pr; likeCnt = 0; earned = 0;
-            document.getElementById('lobby').style.display = 'none';
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
             document.getElementById('joinBtn').style.display = 'none';
+            document.getElementById('flipBtn').style.display = 'flex';
             document.getElementById('earnBadge').style.display = pr > 0 ? 'block' : 'none';
             document.getElementById('timerBadge').innerText = pr > 0 ? pr + " so'm/daq" : "🆓 Bepul";
             document.getElementById('vHost').muted = true;
+            document.getElementById('chat').innerHTML = '';
 
             try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? "user" : "environment" }, audio: true });
                 document.getElementById('vHost').srcObject = stream;
-                addMsg("", "🟢 Kamerangiz yoqildi! Efir boshlandi.", true);
+                addMsg("", "🟢 Kamerangiz yoqildi! Efir ketmoqda.", true);
+            } catch (e) {
+                addMsg("", "❌ Kameraga ruxsat berilmadi!", true);
+                return;
+            }
 
+            try {
                 peer = new Peer(room);
                 peer.on('connection', c => {
                     conns.push(c);
@@ -173,11 +380,22 @@
                         }
                     });
                 });
-            } catch (e) {
-                addMsg("", "❌ Kameraga ruxsat berilmadi! Telefon sozlamalaridan Telegramga kamera ruxsatini bering.", true);
-            }
+            } catch (err) {}
         }
 
+        async function flipCamera() {
+            if (!stream) return;
+            useFrontCam = !useFrontCam;
+            try {
+                const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? "user" : "environment" }, audio: true });
+                const newTrack = newStream.getVideoTracks()[0];
+                const oldTrack = stream.getVideoTracks()[0];
+                if (oldTrack) oldTrack.stop();
+                stream.removeTrack(oldTrack);
+                stream.addTrack(newTrack);
+                document.getElementById('vHost').srcObject = stream;
+            } catch (e) {}
+        }
         function accGuest() {
             document.getElementById('reqBox').style.display = 'none';
             if (guestPeer) { bcast({ t: 'acc', id: guestPeer }); addMsg("", `✅ ${guestName} qo'shildi!`, true); }
@@ -186,18 +404,19 @@
 
         function startWatch(room, name, pr) {
             mode = 'watch'; price = pr; likeCnt = 0; sec = 0;
-            document.getElementById('lobby').style.display = 'none';
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
             document.getElementById('earnBadge').style.display = 'none';
+            document.getElementById('flipBtn').style.display = 'none';
             document.getElementById('joinBtn').style.display = 'block';
             document.getElementById('timerBadge').innerText = pr === 0 ? "🆓 Bepul" : "⏳ 5s Tekin";
+            document.getElementById('chat').innerHTML = '';
             addMsg("", `⏳ ${name} efiriga ulanmoqda...`, true);
 
             peer = new Peer();
             peer.on('open', pid => {
                 hostConn = peer.connect(room);
-                hostConn.on('open', () => hostConn.send({ t: 'msg', u: myName, m: 'kirdi 👋' }));
+                hostConn.on('open', () => hostConn.send({ t: 'msg', u: myName, m: 'kirdi' }));
                 hostConn.on('data', async d => {
                     if (d.t === 'msg') addMsg(d.u, d.m);
                     else if (d.t === 'like') addHeart();
@@ -251,13 +470,156 @@
             document.getElementById('vHost').srcObject = null;
             document.getElementById('vGuestBox').style.display = 'none';
             document.getElementById('liveBox').style.display = 'none';
-            document.getElementById('lobby').style.display = 'flex';
             renderList();
         }
 
+        // ================= ODNOKLASSNIKI O'YINLARI =================
+        const players = [
+            { name: "Malika, 21", emoji: "👩" }, { name: "Madina, 23", emoji: "👩" },
+            { name: "Sevara, 20", emoji: "👩" }, { name: "Zarina, 24", emoji: "👩" },
+            { name: "Nilufar, 22", emoji: "👩" }, { name: "Shahzoda, 19", emoji: "👩" }
+        ];
+        const gifts = [
+            { id: "g1", name: "🌸 Gul", pr: 0 }, { id: "g2", name: "🍫 Shokolad", pr: 0 },
+            { id: "g3", name: "☕ Choy", pr: 0 }, { id: "g4", name: "🎈 Sharik", pr: 0 },
+            { id: "g5", name: "🍬 Konfet", pr: 0 }, { id: "g6", name: "🌹 Atirgul", pr: 500 },
+            { id: "g7", name: "🧸 Ayiqcha", pr: 1000 }, { id: "g8", name: "💐 Guldasta", pr: 1500 },
+            { id: "g9", name: "🍰 Tort", pr: 2000 }, { id: "g10", name: "🧴 Atir", pr: 2500 },
+            { id: "g11", name: "💍 Uzuk", pr: 3000 }, { id: "g12", name: "👑 Toj", pr: 3500 },
+            { id: "g13", name: "📱 Telefon", pr: 4000 }, { id: "g14", name: "💎 Olmos", pr: 4500 },
+            { id: "g15", name: "🚘 Malibu", pr: 5000 }
+        ];
+
+        let currentDeg = 0, wheelDeg = 0, selectedPlayer = null, audioCtx = null, musicPlaying = false, musicTimer = null;
+        let currentCardVal = 7;
+
+        function initGameTable() {
+            const tbl = document.getElementById('gameTable');
+            const radius = 98;
+            players.forEach((pl, idx) => {
+                const angle = (idx * (360 / players.length) - 90) * (Math.PI / 180);
+                const x = 130 + radius * Math.cos(angle) - 31;
+                const y = 130 + radius * Math.sin(angle) - 26;
+                const seat = document.createElement('div');
+                seat.className = 'player-seat';
+                seat.style.left = x + 'px';
+                seat.style.top = y + 'px';
+                seat.innerHTML = `<div class="player-avatar">${pl.emoji}</div>${pl.name}`;
+                tbl.appendChild(seat);
+            });
+        }
+
+        function spinBottle() {
+            const idx = Math.floor(Math.random() * players.length);
+            selectedPlayer = players[idx];
+            const targetAngle = idx * (360 / players.length);
+            currentDeg += 1440 + (targetAngle - (currentDeg % 360));
+            document.getElementById('bottleEl').style.transform = `rotate(${currentDeg}deg)`;
+            document.getElementById('gameResult').innerText = "🍾 Butilka aylanmoqda...";
+            document.getElementById('openGiftBtn').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('gameResult').innerText = `🎉 Butilka ${selectedPlayer.name} ga tushdi!`;
+                document.getElementById('openGiftBtn').style.display = 'block';
+            }, 3000);
+        }
+
+        function spinWheel() {
+            const prizes =;
+            const idx = Math.floor(Math.random() * prizes.length);
+            wheelDeg += 1800 + idx * 60;
+            document.getElementById('wheelEl').style.transform = `rotate(${wheelDeg}deg)`;
+            document.getElementById('wheelResult').innerText = "🎡 Baraban aylanmoqda...";
+            setTimeout(() => {
+                const won = prizes[idx];
+                if (won > 0) {
+                    gameBalance += won;
+                    updateBalUI();
+                    document.getElementById('wheelResult').innerText = `🎉 Tabriklaymiz! +${won} so'm bonus yutdingiz!`;
+                } else {
+                    document.getElementById('wheelResult').innerText = "😅 Bu safar bo'sh chiqdi, yana aylantiring!";
+                }
+            }, 3500);
+        }
+
+        function guessCard(choice) {
+            const suits = ["♦️", "♠️", "♥️", "♣️"];
+            const nextVal = Math.floor(Math.random() * 13) + 2;
+            const label = nextVal === 11 ? "J" : nextVal === 12 ? "Q" : nextVal === 13 ? "K" : nextVal === 14 ? "A" : nextVal;
+            const suit = suits[Math.floor(Math.random() * suits.length)];
+            document.getElementById('nextCard').innerText = `${label} ${suit}`;
+
+            const win = (choice === 'high' && nextVal > currentCardVal) || (choice === 'low' && nextVal < currentCardVal);
+            if (win) {
+                gameBalance += 300;
+                updateBalUI();
+                document.getElementById('cardResult').innerText = "🎉 To'g'ri topdingiz! +300 so'm yutuq!";
+            } else {
+                document.getElementById('cardResult').innerText = "❌ Topa olmadingiz! Yana urinib ko'ring.";
+            }
+            setTimeout(() => {
+                currentCardVal = nextVal;
+                document.getElementById('currCard').innerText = `${label} ${suit}`;
+                document.getElementById('nextCard').innerText = "?";
+            }, 1300);
+        }
+
+        function openGiftModal() {
+            if (!selectedPlayer) return;
+            document.getElementById('giftTargetName').innerText = selectedPlayer.name;
+            const grid = document.getElementById('giftGrid');
+            grid.innerHTML = '';
+            gifts.forEach(g => {
+                const c = document.createElement('div');
+                c.className = 'gift-card';
+                c.innerHTML = `<b>${g.name}</b><br><small style="color:#38bdf8;">${g.pr === 0 ? 'Bepul' : g.pr + ' so\'m'}</small>`;
+                c.onclick = () => {
+                    if (g.pr > 0) {
+                        if (gameBalance < g.pr) { alert("Balans yetarli emas!"); return; }
+                        gameBalance -= g.pr;
+                        updateBalUI();
+                    }
+                    alert(`✅ ${selectedPlayer.name} ga ${g.name} yuborildi!`);
+                    closeGiftModal();
+                };
+                grid.appendChild(c);
+            });
+            document.getElementById('giftModal').style.display = 'flex';
+        }
+        function closeGiftModal() { document.getElementById('giftModal').style.display = 'none'; }
+
+        function toggleMusic() {
+            if (musicPlaying) {
+                clearInterval(musicTimer);
+                musicPlaying = false;
+                document.getElementById('musicStatus').innerText = "O'chiq";
+                document.getElementById('musicBtn').innerText = "▶️ Yoqish";
+                return;
+            }
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+            let step = 0;
+            musicPlaying = true;
+            document.getElementById('musicStatus').innerText = "🎶 Yangramoqda...";
+            document.getElementById('musicBtn').innerText = "⏸ To'xtatish";
+            musicTimer = setInterval(() => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = notes[step % notes.length];
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.45);
+                step++;
+            }, 450);
+        }
+
+        initGameTable();
+        renderList();
         if (p.get('mode') === 'host' && p.get('room')) startHost(p.get('room'), p.get('name') || myName, parseInt(p.get('price') || '0'));
         else if (p.get('mode') === 'watch' && p.get('room')) startWatch(p.get('room'), p.get('name') || 'Efir', parseInt(p.get('price') || '0'));
-        else renderList();
     </script>
 </body>
 </html>
