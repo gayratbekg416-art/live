@@ -3,355 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jonli Efir • Live</title>
+    <title>Jonli Efir</title>
     <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
         body { background: #090d16; color: #fff; width: 100vw; height: 100vh; overflow: hidden; }
-        .lobby-screen { width: 100%; height: 100%; padding: 18px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; background: linear-gradient(180deg, #0f172a 0%, #090d16 100%); }
-        .lobby-header { display: flex; justify-content: space-between; align-items: center; }
-        .lobby-header h2 { font-size: 19px; color: #f8fafc; }
-        .start-live-card { background: linear-gradient(135deg, #ef4444, #db2777); padding: 18px; border-radius: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35); }
-        .price-row { display: flex; gap: 8px; }
-        .price-input { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: bold; outline: none; user-select: text; color: #0f172a; }
-        .btn-go-live { background: #fff; color: #e11d48; border: none; padding: 12px 16px; border-radius: 12px; font-weight: bold; font-size: 14px; cursor: pointer; white-space: nowrap; }
-        .stream-list-title { font-size: 14px; color: #94a3b8; font-weight: bold; margin-top: 4px; }
-        .stream-card { background: #1e293b; border: 1px solid #334155; padding: 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-        .stream-info h4 { font-size: 15px; color: #fff; margin-bottom: 4px; }
-        .stream-info span { font-size: 12px; color: #38bdf8; }
-        .btn-watch { background: #ef4444; color: #fff; border: none; padding: 8px 14px; border-radius: 12px; font-weight: bold; font-size: 13px; }
-        .live-screen { display: none; width: 100%; height: 100%; position: relative; background: #000; }
-        .video-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
-        .video-box { flex: 1; position: relative; width: 100%; height: 100%; overflow: hidden; }
-        video { width: 100%; height: 100%; object-fit: cover; background: #000; }
-        .watermark { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg); font-size: 16px; color: rgba(255, 255, 255, 0.14); pointer-events: none; white-space: nowrap; z-index: 5; }
-        .top-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 20; gap: 6px; }
-        .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; display: flex; align-items: center; gap: 5px; backdrop-filter: blur(6px); }
-        .live-badge { background: rgba(239, 68, 68, 0.9); }
-        .money-badge { background: rgba(16, 185, 129, 0.9); color: #fff; }
-        .timer-badge { background: rgba(15, 23, 42, 0.85); border: 1px solid #38bdf8; color: #38bdf8; }
-        .guest-request-popup { position: absolute; top: 60px; left: 15px; right: 15px; background: rgba(15, 23, 42, 0.95); border: 2px solid #facc15; border-radius: 16px; padding: 12px; z-index: 30; display: none; flex-direction: column; gap: 10px; }
-        .req-btns { display: flex; gap: 10px; }
-        .btn-accept { flex: 1; background: #22c55e; border: none; padding: 10px; border-radius: 10px; color: #fff; font-weight: bold; }
-        .btn-decline { flex: 1; background: #ef4444; border: none; padding: 10px; border-radius: 10px; color: #fff; font-weight: bold; }
-        .chat-overlay { position: absolute; bottom: 80px; left: 12px; width: 75%; max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
-        .chat-msg { background: rgba(0, 0, 0, 0.6); padding: 6px 12px; border-radius: 14px; font-size: 13px; width: fit-content; }
-        .chat-msg b { color: #38bdf8; }
-        .floating-heart { position: absolute; bottom: 85px; right: 20px; font-size: 28px; pointer-events: none; animation: floatUp 2.2s ease-out forwards; z-index: 25; }
-        @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 1; } 100% { transform: translateY(-250px) scale(1.4); opacity: 0; } }
-        .bottom-controls { position: absolute; bottom: 15px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; z-index: 20; }
-        .chat-input { flex: 1; background: rgba(30, 41, 59, 0.9); border: 1px solid #475569; color: #fff; padding: 11px 14px; border-radius: 22px; font-size: 14px; outline: none; user-select: text; }
-        .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: none; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-        .btn-send { background: #38bdf8; color: #000; }
-        .btn-like { background: #ff2d55; color: #fff; }
-        .btn-join { background: #facc15; color: #000; font-size: 12px; font-weight: bold; width: auto; padding: 0 12px; border-radius: 22px; }
-        .btn-exit { background: #ef4444; color: #fff; }
+        .lobby { width: 100%; height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+        .card-start { background: linear-gradient(135deg, #ef4444, #db2777); padding: 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .row { display: flex; gap: 8px; }
+        input[type="number"] { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 16px; font-weight: bold; color: #000; }
+        .btn-start { background: #fff; color: #e11d48; border: none; padding: 12px 16px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; }
+        .stream-item { background: #1e293b; padding: 14px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-watch { background: #ef4444; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: bold; }
+        .live-box { display: none; width: 100%; height: 100%; position: relative; background: #000; }
+        .v-grid { display: flex; flex-direction: column; width: 100%; height: 100%; }
+        .v-item { flex: 1; position: relative; width: 100%; height: 100%; }
+        video { width: 100%; height: 100%; object-fit: cover; background: #111; }
+        .top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 20; gap: 6px; }
+        .badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 12px; background: rgba(0,0,0,0.7); }
+        .chat { position: absolute; bottom: 75px; left: 12px; width: 75%; max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 15; }
+        .msg { background: rgba(0,0,0,0.6); padding: 6px 10px; border-radius: 12px; font-size: 13px; width: fit-content; }
+        .bottom { position: absolute; bottom: 14px; left: 12px; right: 12px; display: flex; gap: 8px; z-index: 20; }
+        .c-input { flex: 1; background: #1e293b; border: 1px solid #475569; color: #fff; padding: 10px 14px; border-radius: 20px; outline: none; }
+        .c-btn { width: 42px; height: 42px; border-radius: 50%; border: none; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .heart { position: absolute; bottom: 80px; right: 20px; font-size: 28px; animation: up 2s forwards; pointer-events: none; z-index: 25; }
+        @keyframes up { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-240px); opacity: 0; } }
+        .req-box { position: absolute; top: 55px; left: 15px; right: 15px; background: #0f172a; border: 2px solid #facc15; padding: 12px; border-radius: 14px; display: none; flex-direction: column; gap: 8px; z-index: 30; }
     </style>
 </head>
 <body>
-    <div class="lobby-screen" id="lobbyScreen">
-        <div class="lobby-header">
-            <h2>🔴 Jonli Efirlar Xonasi</h2>
-            <button onclick="tg.close()" style="background:#334155;color:#fff;border:none;padding:8px 14px;border-radius:10px;">Yopish</button>
+    <div class="lobby" id="lobby">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>🔴 Jonli Efirlar Xonasi</h3>
+            <button onclick="tg.close()" style="background:#334155;color:#fff;border:none;padding:8px 12px;border-radius:8px;">Yopish</button>
         </div>
-        <div class="start-live-card">
-            <div style="font-weight:bold; font-size:17px;">🎥 O'zingiz Jonli Efir oching!</div>
-            <div style="font-size:13px; opacity:0.95;">Bepul efir uchun <b>0</b> yozing yoki pullik efir uchun <b>1 dan 1000 so'mgacha</b> daqiqa narxini kiriting (80% daromad sizga tushadi):</div>
-            <div class="price-row">
-                <input type="number" id="customPrice" class="price-input" value="0" min="0" max="1000" placeholder="0 (Bepul) yoki 1-1000">
-                <button class="btn-go-live" onclick="launchHostFromLobby()">🔴 Efir boshlash</button>
+        <div class="card-start">
+            <b>🎥 O'zingiz Jonli Efir oching!</b>
+            <small>Bepul uchun 0, pullik uchun 1-1000 so'm yozing:</small>
+            <div class="row">
+                <input type="number" id="priceInp" value="0" min="0" max="1000">
+                <button class="btn-start" id="startBtn">🔴 Boshlash</button>
             </div>
         </div>
-        <div class="stream-list-title">👁 Hozir jonli efirda (5 soniya tekin):</div>
-        <div id="streamsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <b>👁 Hozir jonli efirda:</b>
+        <div id="list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
-    <div class="live-screen" id="liveScreen">
-        <div class="video-grid">
-            <div class="video-box"><video id="hostVideo" autoplay playsinline></video></div>
-            <div class="video-box" id="guestBox" style="display:none; border-top: 2px solid #38bdf8;"><video id="guestVideo" autoplay playsinline></video></div>
+
+    <div class="live-box" id="liveBox">
+        <div class="v-grid">
+            <div class="v-item"><video id="vHost" autoplay playsinline></video></div>
+            <div class="v-item" id="vGuestBox" style="display:none; border-top:2px solid #38bdf8;"><video id="vGuest" autoplay playsinline></video></div>
         </div>
-        <div class="watermark" id="watermarkText">🔒 HIMOYALANGAN EFIR</div>
-        <div class="top-bar">
-            <div class="badge live-badge">🔴 <span id="hostName">Efir</span> • ❤️ <span id="likeCount">0</span></div>
-            <div class="badge money-badge" id="earningsBadge" style="display:none;">💰 +0 so'm</div>
-            <div class="badge timer-badge" id="priceTimer">🆓 Bepul</div>
+        <div class="top">
+            <div class="badge" style="background:#ef4444;">🔴 <span id="hName">Efir</span> • ❤️ <span id="likes">0</span></div>
+            <div class="badge" id="earnBadge" style="background:#10b981; display:none;">💰 +0 so'm</div>
+            <div class="badge" id="timerBadge">🆓 Bepul</div>
         </div>
-        <div class="guest-request-popup" id="requestPopup">
-            <div id="requestText" style="font-size:14px; font-weight:bold; color:#facc15;">🤝 Kimdir efirga qo'shilmoqchi!</div>
-            <div class="req-btns">
-                <button class="btn-accept" onclick="acceptGuest()">✅ Qabul qilish</button>
-                <button class="btn-decline" onclick="declineGuest()">❌ Rad etish</button>
+        <div class="req-box" id="reqBox">
+            <b id="reqTxt" style="color:#facc15;">🤝 Qo'shilish so'rovi!</b>
+            <div class="row">
+                <button onclick="accGuest()" style="flex:1;background:#22c55e;border:none;padding:8px;border-radius:8px;color:#fff;font-weight:bold;">✅ Qabul</button>
+                <button onclick="decGuest()" style="flex:1;background:#ef4444;border:none;padding:8px;border-radius:8px;color:#fff;font-weight:bold;">❌ Rad</button>
             </div>
         </div>
-        <div class="chat-overlay" id="chatBox"></div>
-        <div class="bottom-controls">
-            <input type="text" class="chat-input" id="msgInput" placeholder="Koment yozing..." onkeypress="if(event.key==='Enter') sendComment()">
-            <button class="icon-btn btn-send" onclick="sendComment()">➤</button>
-            <button class="icon-btn btn-join" id="joinBtn" style="display:none;" onclick="requestToJoin()">🤝 Qo'shilish</button>
-            <button class="icon-btn btn-like" onclick="sendLike()">❤️</button>
-            <button class="icon-btn btn-exit" onclick="exitLiveScreen()">✕</button>
+        <div class="chat" id="chat"></div>
+        <div class="bottom">
+            <input type="text" class="c-input" id="msgInp" placeholder="Koment yozing...">
+            <button class="c-btn" style="background:#38bdf8;color:#000;" onclick="sendMsg()">➤</button>
+            <button class="c-btn" id="joinBtn" style="background:#facc15;color:#000;width:auto;padding:0 10px;border-radius:20px;font-size:12px;font-weight:bold;display:none;" onclick="reqJoin()">🤝 Qo'shilish</button>
+            <button class="c-btn" style="background:#ff2d55;color:#fff;" onclick="sendLike()">❤️</button>
+            <button class="c-btn" style="background:#ef4444;color:#fff;" onclick="exitLive()">✕</button>
         </div>
     </div>
     <script>
-        const tg = window.Telegram.WebApp;
+        const tg = window.Telegram ? window.Telegram.WebApp : { expand:()=>{}, close:()=>{}, initDataUnsafe:{} };
         tg.expand();
 
-        const params = new URLSearchParams(window.location.search);
-        const urlMode = params.get('mode');
-        const urlRoom = params.get('room');
-        const urlName = params.get('name');
-        const urlPrice = params.get('price');
-
+        const p = new URLSearchParams(window.location.search);
         const myName = tg.initDataUnsafe?.user?.first_name || "Ishtirokchi";
-        const myId = tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random() * 900000);
-        document.getElementById('watermarkText').innerText = `🔒 ID: ${myId} • ZAPIS TAQIQLANGAN`;
+        const myId = tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
 
-        const lobbyScreen = document.getElementById('lobbyScreen');
-        const liveScreen = document.getElementById('liveScreen');
-        const hostVideo = document.getElementById('hostVideo');
-        const guestVideo = document.getElementById('guestVideo');
-        const chatBox = document.getElementById('chatBox');
+        let peer = null, stream = null, hostConn = null, conns = [];
+        let mode = '', price = 0, likeCnt = 0, earned = 0, guestPeer = null, guestName = '', sec = 0, tmr = null;
 
-        let peer = null, localStream = null, hostDataConn = null;
-        let dataConnections = [], totalLikes = 0, totalEarned = 0;
-        let currentMode = '', currentPrice = 0, pendingGuestPeerId = null, pendingGuestName = "";
-        let secondsWatched = 0, timerInterval = null;
+        document.getElementById('startBtn').onclick = function() {
+            const val = parseInt(document.getElementById('priceInp').value);
+            if (isNaN(val) || val < 0 || val > 1000) { alert("0 dan 1000 gacha raqam kiriting!"); return; }
+            startHost('live_' + myId, myName, val);
+        };
 
-        function renderLobby() {
-            const container = document.getElementById('streamsContainer');
-            container.innerHTML = '';
-            const streams = [];
-            if (urlRoom && urlMode === 'watch') {
-                streams.push({ id: urlRoom, name: urlName || "Jonli Efir", region: "O'zbekiston", price: parseInt(urlPrice || "0") });
+        function renderList() {
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+            const items = [
+                { id: 'room_andijon', name: 'Malika (Andijon)', pr: 0 },
+                { id: 'room_toshkent', name: 'Madina (Toshkent)', pr: 500 }
+            ];
+            if (p.get('mode') === 'watch' && p.get('room')) {
+                items.unshift({ id: p.get('room'), name: p.get('name') || 'Jonli Efir', pr: parseInt(p.get('price') || '0') });
             }
-            streams.push(
-                { id: "public_room_1", name: "Malika (Andijon)", region: "Andijon", price: 0 },
-                { id: "public_room_2", name: "Madina (Toshkent)", region: "Toshkent", price: 500 }
-            );
-            streams.forEach(s => {
-                const priceText = s.price === 0 ? "🆓 BEPUL EFIR" : `💰 ${s.price} so'm/daq`;
-                const card = document.createElement('div');
-                card.className = 'stream-card';
-                card.innerHTML = `<div class="stream-info"><h4>🔴 ${s.name}</h4><span>📍 ${s.region} • ${priceText}</span></div><button class="btn-watch">Ko'rish</button>`;
-                card.onclick = () => startWatching(s.id, s.name, s.price);
-                container.appendChild(card);
+            items.forEach(it => {
+                const div = document.createElement('div');
+                div.className = 'stream-item';
+                div.innerHTML = `<div><b>🔴 ${it.name}</b><br><small style="color:#38bdf8;">${it.pr===0?'🆓 Bepul':'💰 '+it.pr+' so\'m/daq'}</small></div><button class="btn-watch">Ko'rish</button>`;
+                div.onclick = () => startWatch(it.id, it.name, it.pr);
+                list.appendChild(div);
             });
         }
 
-        function launchHostFromLobby() {
-            const val = document.getElementById('customPrice').value;
-            const p = parseInt(val);
-            if (val === "" || isNaN(p) || p < 0 || p > 1000) {
-                alert("Iltimos, 0 (bepul) yoki 1 dan 1000 so'mgacha narx kiriting!");
-                return;
-            }
-            startHosting(`live_${myId}`, myName, p);
+        function addMsg(u, t, sys=false) {
+            const c = document.getElementById('chat');
+            const d = document.createElement('div');
+            d.className = 'msg';
+            d.innerHTML = sys ? `<i style="color:#facc15;">${t}</i>` : `<b>${u}:</b> ${t}`;
+            c.appendChild(d);
+            c.scrollTop = c.scrollHeight;
         }
 
-        function addChatMessage(sender, text, isSystem = false) {
-            const div = document.createElement('div');
-            div.className = 'chat-msg';
-            div.innerHTML = isSystem ? `<i style="color:#facc15;">${text}</i>` : `<b>${sender}:</b> ${text}`;
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+        function addHeart() {
+            likeCnt++;
+            document.getElementById('likes').innerText = likeCnt;
+            const h = document.createElement('div');
+            h.className = 'heart';
+            h.innerText = '❤️';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 2000);
         }
 
-        function spawnHeart() {
-            totalLikes++;
-            document.getElementById('likeCount').innerText = totalLikes;
-            const heart = document.createElement('div');
-            heart.className = 'floating-heart';
-            heart.innerText = '❤️';
-            heart.style.right = (15 + Math.random() * 35) + 'px';
-            document.body.appendChild(heart);
-            setTimeout(() => heart.remove(), 2200);
-        }
+        function bcast(obj) { conns.forEach(c => { if(c.open) c.send(obj); }); }
 
-        function broadcastData(payload) {
-            dataConnections.forEach(c => { if (c.open) c.send(payload); });
-        }
-
-        async function startHosting(roomId, hostName, price) {
-            currentMode = 'host';
-            currentPrice = price;
-            lobbyScreen.style.display = 'none';
-            liveScreen.style.display = 'block';
-            chatBox.innerHTML = '';
-            totalLikes = 0; totalEarned = 0;
-
-            document.getElementById('hostName').innerText = hostName;
+        async function startHost(room, name, pr) {
+            mode = 'host'; price = pr; likeCnt = 0; earned = 0;
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('liveBox').style.display = 'block';
+            document.getElementById('hName').innerText = name;
             document.getElementById('joinBtn').style.display = 'none';
-            if (price > 0) {
-                document.getElementById('earningsBadge').style.display = 'flex';
-                document.getElementById('priceTimer').innerText = `${price} so'm/daq`;
-            } else {
-                document.getElementById('earningsBadge').style.display = 'none';
-                document.getElementById('priceTimer').innerText = `🆓 Bepul efir`;
-            }
-            hostVideo.muted = true;
+            document.getElementById('earnBadge').style.display = pr > 0 ? 'block' : 'none';
+            document.getElementById('timerBadge').innerText = pr > 0 ? pr + " so'm/daq" : "🆓 Bepul";
+            document.getElementById('vHost').muted = true;
 
             try {
-                localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
-                hostVideo.srcObject = localStream;
-                addChatMessage("", "🟢 Kamerangiz yoqildi! Jonli efir ketmoqda...", true);
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                document.getElementById('vHost').srcObject = stream;
+                addMsg("", "🟢 Kamerangiz yoqildi! Efir boshlandi.", true);
 
-                peer = new Peer(roomId);
-                peer.on('connection', (conn) => {
-                    dataConnections.push(conn);
-                    conn.on('data', (data) => {
-                        if (data.type === 'chat') { addChatMessage(data.user, data.text); broadcastData(data); }
-                        else if (data.type === 'like') { spawnHeart(); broadcastData({ type: 'like' }); }
-                        else if (data.type === 'join_req') {
-                            pendingGuestPeerId = data.peerId;
-                            pendingGuestName = data.user;
-                            document.getElementById('requestText').innerText = `🤝 ${data.user} efirga qo'shilmoqchi!`;
-                            document.getElementById('requestPopup').style.display = 'flex';
-                        } else if (data.type === 'paid_minute' && price > 0) {
-                            totalEarned += Math.floor(price * 0.8);
-                            document.getElementById('earningsBadge').innerText = `💰 +${totalEarned} so'm`;
+                peer = new Peer(room);
+                peer.on('connection', c => {
+                    conns.push(c);
+                    c.on('data', d => {
+                        if (d.t === 'msg') { addMsg(d.u, d.m); bcast(d); }
+                        else if (d.t === 'like') { addHeart(); bcast({t:'like'}); }
+                        else if (d.t === 'req') {
+                            guestPeer = d.id; guestName = d.u;
+                            document.getElementById('reqTxt').innerText = `🤝 ${d.u} qo'shilmoqchi!`;
+                            document.getElementById('reqBox').style.display = 'flex';
+                        } else if (d.t === 'pay' && pr > 0) {
+                            earned += Math.floor(pr * 0.8);
+                            document.getElementById('earnBadge').innerText = `💰 +${earned} so'm`;
                         }
                     });
                 });
-
-                peer.on('call', (call) => {
-                    call.answer(localStream);
-                    call.on('stream', (remoteStream) => {
-                        if (remoteStream.getVideoTracks().length > 0) {
-                            document.getElementById('guestBox').style.display = 'block';
-                            guestVideo.srcObject = remoteStream;
+                peer.on('call', call => {
+                    call.answer(stream);
+                    call.on('stream', rs => {
+                        if (rs.getVideoTracks().length > 0) {
+                            document.getElementById('vGuestBox').style.display = 'block';
+                            document.getElementById('vGuest').srcObject = rs;
                         }
                     });
                 });
-            } catch (err) {
-                addChatMessage("", "❌ Kameraga ruxsat berilmadi! Telefon sozlamalaridan Telegramga kamera ruxsatini bering.", true);
-            }
-        }
-        function acceptGuest() {
-            document.getElementById('requestPopup').style.display = 'none';
-            if (pendingGuestPeerId) {
-                broadcastData({ type: 'join_accepted', targetPeerId: pendingGuestPeerId, guestName: pendingGuestName });
-                addChatMessage("", `✅ ${pendingGuestName} efirga qo'shildi!`, true);
+            } catch (e) {
+                addMsg("", "❌ Kameraga ruxsat berilmadi! Telefon sozlamalaridan Telegramga kamera ruxsatini bering.", true);
             }
         }
 
-        function declineGuest() {
-            document.getElementById('requestPopup').style.display = 'none';
-            pendingGuestPeerId = null;
+        function accGuest() {
+            document.getElementById('reqBox').style.display = 'none';
+            if (guestPeer) { bcast({ t: 'acc', id: guestPeer }); addMsg("", `✅ ${guestName} qo'shildi!`, true); }
         }
+        function decGuest() { document.getElementById('reqBox').style.display = 'none'; guestPeer = null; }
 
-        function startWatching(roomId, hostName, price) {
-            currentMode = 'watch';
-            currentPrice = price;
-            lobbyScreen.style.display = 'none';
-            liveScreen.style.display = 'block';
-            chatBox.innerHTML = '';
-            totalLikes = 0; secondsWatched = 0;
-
-            document.getElementById('hostName').innerText = hostName;
-            document.getElementById('earningsBadge').style.display = 'none';
-            document.getElementById('joinBtn').style.display = 'flex';
-            document.getElementById('priceTimer').innerText = price === 0 ? "🆓 Bepul efir" : "⏳ 5s Tekin";
-            addChatMessage("", `⏳ ${hostName} efiriga ulanmoqda...`, true);
+        function startWatch(room, name, pr) {
+            mode = 'watch'; price = pr; likeCnt = 0; sec = 0;
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('liveBox').style.display = 'block';
+            document.getElementById('hName').innerText = name;
+            document.getElementById('earnBadge').style.display = 'none';
+            document.getElementById('joinBtn').style.display = 'block';
+            document.getElementById('timerBadge').innerText = pr === 0 ? "🆓 Bepul" : "⏳ 5s Tekin";
+            addMsg("", `⏳ ${name} efiriga ulanmoqda...`, true);
 
             peer = new Peer();
-            peer.on('open', (myPeerId) => {
-                hostDataConn = peer.connect(roomId);
-                hostDataConn.on('open', () => {
-                    hostDataConn.send({ type: 'chat', user: myName, text: "efirga kirdi 👋" });
-                });
-
-                hostDataConn.on('data', async (data) => {
-                    if (data.type === 'chat') addChatMessage(data.user, data.text);
-                    else if (data.type === 'like') spawnHeart();
-                    else if (data.type === 'join_accepted' && data.targetPeerId === myPeerId) {
-                        addChatMessage("", "🎉 Efir egasi ruxsat berdi! Kamerangiz yoqilmoqda...", true);
-                        const myStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
-                        document.getElementById('guestBox').style.display = 'block';
-                        guestVideo.muted = true;
-                        guestVideo.srcObject = myStream;
-                        peer.call(roomId, myStream);
+            peer.on('open', pid => {
+                hostConn = peer.connect(room);
+                hostConn.on('open', () => hostConn.send({ t: 'msg', u: myName, m: 'kirdi 👋' }));
+                hostConn.on('data', async d => {
+                    if (d.t === 'msg') addMsg(d.u, d.m);
+                    else if (d.t === 'like') addHeart();
+                    else if (d.t === 'acc' && d.id === pid) {
+                        const gs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+                        document.getElementById('vGuestBox').style.display = 'block';
+                        document.getElementById('vGuest').muted = true;
+                        document.getElementById('vGuest').srcObject = gs;
+                        peer.call(room, gs);
                     }
                 });
-
-                const canvas = document.createElement('canvas');
-                const dummy = canvas.captureStream(1);
-                const call = peer.call(roomId, dummy);
-                call.on('stream', (remoteStream) => {
-                    hostVideo.srcObject = remoteStream;
-                    addChatMessage("", "🔴 Efirga ulandingiz!", true);
-                    if (price > 0) startViewerTimer();
-                });
-
-                setTimeout(() => {
-                    if (!hostVideo.srcObject) {
-                        addChatMessage("", "⚠️ Bu ishtirokchi hozir kamerasini o'chirgan yoki efirni yakunlagan.", true);
+                const cv = document.createElement('canvas');
+                const call = peer.call(room, cv.captureStream(1));
+                call.on('stream', rs => {
+                    document.getElementById('vHost').srcObject = rs;
+                    addMsg("", "🔴 Efirga ulandingiz!", true);
+                    if (pr > 0) {
+                        tmr = setInterval(() => {
+                            sec++;
+                            if (sec <= 5) document.getElementById('timerBadge').innerText = `⏳ Tekin: ${5-sec}s`;
+                            else {
+                                document.getElementById('timerBadge').innerText = `💳 ${pr} so'm/daq`;
+                                if ((sec-5)%60===1 && hostConn?.open) hostConn.send({t:'pay'});
+                            }
+                        }, 1000);
                     }
-                }, 5000);
+                });
             });
         }
 
-        function startViewerTimer() {
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                secondsWatched++;
-                if (secondsWatched <= 5) {
-                    document.getElementById('priceTimer').innerText = `⏳ Tekin: ${5 - secondsWatched}s`;
-                } else {
-                    document.getElementById('priceTimer').innerText = `💳 ${currentPrice} so'm/daq`;
-                    if ((secondsWatched - 5) % 60 === 1 && hostDataConn && hostDataConn.open) {
-                        hostDataConn.send({ type: 'paid_minute' });
-                    }
-                }
-            }, 1000);
+        function sendMsg() {
+            const inp = document.getElementById('msgInp');
+            const m = inp.value.trim();
+            if (!m) return;
+            inp.value = '';
+            if (mode === 'host') { addMsg(myName, m); bcast({ t: 'msg', u: myName, m: m }); }
+            else if (hostConn?.open) hostConn.send({ t: 'msg', u: myName, m: m });
         }
-
-        function sendComment() {
-            const input = document.getElementById('msgInput');
-            const text = input.value.trim();
-            if (!text) return;
-            input.value = '';
-            if (currentMode === 'host') {
-                addChatMessage(myName, text);
-                broadcastData({ type: 'chat', user: myName, text: text });
-            } else if (hostDataConn && hostDataConn.open) {
-                hostDataConn.send({ type: 'chat', user: myName, text: text });
-            }
-        }
-
         function sendLike() {
-            spawnHeart();
-            if (currentMode === 'host') broadcastData({ type: 'like' });
-            else if (hostDataConn && hostDataConn.open) hostDataConn.send({ type: 'like' });
+            addHeart();
+            if (mode === 'host') bcast({ t: 'like' });
+            else if (hostConn?.open) hostConn.send({ t: 'like' });
         }
-
-        function requestToJoin() {
-            if (hostDataConn && hostDataConn.open) {
-                hostDataConn.send({ type: 'join_req', peerId: peer.id, user: myName });
-                addChatMessage("", "⏳ Efir egasiga qo'shilish so'rovi yuborildi...", true);
-                document.getElementById('joinBtn').style.display = 'none';
-            }
+        function reqJoin() {
+            if (hostConn?.open) { hostConn.send({ t: 'req', id: peer.id, u: myName }); addMsg("", "⏳ So'rov yuborildi...", true); document.getElementById('joinBtn').style.display = 'none'; }
         }
-
-        function exitLiveScreen() {
-            clearInterval(timerInterval);
-            if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+        function exitLive() {
+            clearInterval(tmr);
+            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
             if (peer) { peer.destroy(); peer = null; }
-            hostVideo.srcObject = null;
-            guestVideo.srcObject = null;
-            document.getElementById('guestBox').style.display = 'none';
-            liveScreen.style.display = 'none';
-            lobbyScreen.style.display = 'flex';
-            renderLobby();
+            document.getElementById('vHost').srcObject = null;
+            document.getElementById('vGuestBox').style.display = 'none';
+            document.getElementById('liveBox').style.display = 'none';
+            document.getElementById('lobby').style.display = 'flex';
+            renderList();
         }
 
-        if (urlMode === 'host' && urlRoom) {
-            startHosting(urlRoom, urlName || myName, parseInt(urlPrice || "0"));
-        } else if (urlMode === 'watch' && urlRoom) {
-            startWatching(urlRoom, urlName || "Efir", parseInt(urlPrice || "0"));
-        } else {
-            renderLobby();
-        }
+        if (p.get('mode') === 'host' && p.get('room')) startHost(p.get('room'), p.get('name') || myName, parseInt(p.get('price') || '0'));
+        else if (p.get('mode') === 'watch' && p.get('room')) startWatch(p.get('room'), p.get('name') || 'Efir', parseInt(p.get('price') || '0'));
+        else renderList();
     </script>
 </body>
 </html>
