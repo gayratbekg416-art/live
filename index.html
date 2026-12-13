@@ -493,7 +493,7 @@
         }
 
         function spinWheel() {
-            const prizes =;
+            const prizes = new Array(100, 0, 500, 200, 1000, 0);
             const idx = Math.floor(Math.random() * prizes.length);
             wheelDeg += 1800 + idx * 60;
             document.getElementById('wheelEl').style.transform = `rotate(${wheelDeg}deg)`;
