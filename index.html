@@ -19,18 +19,10 @@
         .card-start { background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4); padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
         .row { display: flex; gap: 8px; align-items: center; }
         input[type="number"] { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid #334155; background: #090d16; font-size: 15px; font-weight: bold; color: #fff; outline: none; user-select: text; }
-
-        /* EFIRLAR JADVALI VA TOP EFIRLAR */
         .table-header { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; padding: 0 8px; font-weight: bold; }
         .stream-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
-        .stream-row {
-            background: #131c31; border: 1px solid #1e293b; padding: 12px; border-radius: 15px;
-            display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-        }
-        .stream-row.top-rank {
-            background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(236, 72, 153, 0.16));
-            border: 1px solid rgba(250, 204, 21, 0.55);
-        }
+        .stream-row { background: #131c31; border: 1px solid #1e293b; padding: 12px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .stream-row.top-rank { background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(236, 72, 153, 0.16)); border: 1px solid rgba(250, 204, 21, 0.55); }
         .top-badge { background: #facc15; color: #0f172a; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px; margin-right: 5px; }
         .live-box { display: none; position: fixed; inset: 0; background: #000; z-index: 50; }
         video { width: 100%; height: 100%; object-fit: cover; background: #050811; }
@@ -41,14 +33,14 @@
         .timer-pill { background: rgba(234, 179, 8, 0.92); color: #0f172a; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 900; }
         .chat { position: absolute; bottom: 82px; left: 10px; width: 74%; max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 20; }
         .msg { background: rgba(0, 0, 0, 0.58); padding: 6px 10px; border-radius: 12px; font-size: 12px; width: fit-content; }
-        .bottom-dock { position: absolute; bottom: 12px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 25; align-items: center; }
-        .c-input { flex: 1; background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 12px; border-radius: 20px; outline: none; min-width: 65px; font-size: 13px; }
-        .dock-btn { height: 42px; padding: 0 10px; border-radius: 14px; font-size: 12px; background: rgba(30,41,59,0.92); color: #fff; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
-        .like-btn-3d { width: 44px; height: 44px; border-radius: 50%; font-size: 19px; flex-shrink: 0; background: linear-gradient(180deg, #ff4b6e 0%, #e11d48 100%); }
+        .bottom-dock { position: absolute; bottom: 12px; left: 10px; right: 10px; display: flex; gap: 5px; z-index: 25; align-items: center; }
+        .c-input { flex: 1; background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 11px; border-radius: 20px; outline: none; min-width: 60px; font-size: 13px; }
+        .dock-btn { height: 42px; padding: 0 9px; border-radius: 14px; font-size: 13px; background: rgba(30,41,59,0.92); color: #fff; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
+        .like-btn-3d { width: 42px; height: 42px; border-radius: 50%; font-size: 18px; flex-shrink: 0; background: linear-gradient(180deg, #ff4b6e 0%, #e11d48 100%); }
         .tiktok-heart { position: absolute; bottom: 80px; right: 24px; font-size: 28px; pointer-events: none; z-index: 30; animation: tiktokFloat 2.3s ease-out forwards; }
         @keyframes tiktokFloat { 0% { transform: translate(0, 0) scale(0.5); opacity: 1; } 100% { transform: translate(10px, -280px) scale(1.4); opacity: 0; } }
         .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; padding: 16px; align-items: center; justify-content: center; }
-        .modal-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 18px; width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 12px; }
+        .modal-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 18px; width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
     </style>
 </head>
 <body>
@@ -77,13 +69,14 @@
             <div class="host-pill">🔴 <span id="hName">Efir</span> • 👁 <span id="viewerCnt">1</span> • ❤️ <span id="likes">0</span></div>
             <div class="timer-pill" id="timerBadge">🆓 Bepul</div>
             <button class="btn-3d btn-3d-gold" id="reportBtn" style="padding:6px 9px; border-radius:14px; font-size:11px; display:none;" onclick="reportHost()">⚠️</button>
-            <button class="btn-3d btn-3d-red" style="padding:7px 11px; border-radius:16px; font-size:11px;" onclick="exitLive()">⏹ Chiqish</button>
+            <button class="btn-3d btn-3d-red" style="padding:7px 11px; border-radius:16px; font-size:11px;" onclick="exitLive()">⏹ Tugatish</button>
         </div>
         <div class="chat" id="chat"></div>
         <div class="bottom-dock">
             <input type="text" class="c-input" id="msgInp" placeholder="Koment..." onkeypress="if(event.key==='Enter') sendMsg()">
             <button class="btn-3d btn-3d-blue dock-btn" onclick="sendMsg()">➤</button>
             <button class="btn-3d btn-3d-green dock-btn" id="payContBtn" style="display:none;" onclick="payToContinue()">💳 To'lash</button>
+            <button class="btn-3d dock-btn" id="micBtn" style="display:none;" onclick="toggleMic()">🎙</button>
             <button class="btn-3d dock-btn" id="pauseBtn" style="display:none;" onclick="togglePause()">⏸</button>
             <button class="btn-3d dock-btn" id="flipBtn" style="display:none;" onclick="flipCamera()">🔄</button>
             <button class="btn-3d dock-btn" id="nextStreamBtn" style="display:none;" onclick="nextStream()">⏭</button>
@@ -91,10 +84,20 @@
         </div>
     </div>
 
+    <!-- 10 DAQIQALIK "SHU YERDAMISIZ?" OGOHLANTIRISH MODALI -->
+    <div class="modal-bg" id="afkModal">
+        <div class="modal-card">
+            <div style="font-size:42px;">👋</div>
+            <b style="font-size:18px; color:#ffd740;">SHU YERDAMISIZ?</b>
+            <p style="font-size:13px; color:#cbd5e1;">Efiringiz 10 daqiqadan beri davom etmoqda. Efirni davom ettirishni tasdiqlang:</p>
+            <button class="btn-3d btn-3d-green" style="padding:13px; font-size:15px;" onclick="confirmHere()">✅ Ha, shu yerdaman</button>
+        </div>
+    </div>
+
     <div class="modal-bg" id="statsModal">
         <div class="modal-card">
-            <b style="font-size:17px; color:#38bdf8; text-align:center;">📊 JONLI EFIR STATISTIKASI</b>
-            <div style="background:#1e293b; padding:12px; border-radius:12px; font-size:13px; line-height:1.8;">
+            <b style="font-size:17px; color:#38bdf8;">📊 JONLI EFIR STATISTIKASI</b>
+            <div style="background:#1e293b; padding:12px; border-radius:12px; font-size:13px; line-height:1.8; text-align:left;">
                 ⏱ Davomiyligi: <b id="stDuration">0 daq 0 son</b><br>
                 👥 Tomoshabinlar: <b id="stViewers">0 kishi</b><br>
                 ❤️ Layklar: <b id="stLikes">0 ta</b><br>
@@ -109,40 +112,61 @@
         const p = new URLSearchParams(window.location.search);
         const myName = p.get('name') || tg.initDataUnsafe?.user?.first_name || "Ishtirokchi";
         const myId = p.get('uid') || tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
+        const API_BASE = p.get('api') || "";
         let balance = parseInt(p.get('bal') || '5000');
         document.getElementById('balUI').innerText = balance;
 
         let peer = null, stream = null, hostConn = null, conns = new Array();
-        let mode = '', price = 0, likeCnt = 0, earned = 0, totalViewers = 1, liveStartTime = 0, useFrontCam = true, isPaused = false;
-        let freeTimer = null, freeSecLeft = 15, isPaidUnlocked = false, currentStreamIdx = 0;
+        let mode = '', myRoomId = '', price = 0, likeCnt = 0, earned = 0, totalViewers = 1, liveStartTime = 0;
+        let useFrontCam = true, isPaused = false, isMicOn = true;
+        let freeTimer = null, afkTimer = null, freeSecLeft = 15, isPaidUnlocked = false, currentStreamIdx = 0;
+        let streamsList = new Array();
 
-        // Efirlar ro'yxati (TOP efirlar eng yuqorida saralanadi)
-        let streamsList = new Array(
-            { id: 'room_top1', name: 'Malika (Toshkent)', pr: 500, viewers: 142, likes: 980, isTop: true },
-            { id: 'room_top2', name: 'Madina (Andijon)', pr: 300, viewers: 89, likes: 640, isTop: true },
-            { id: 'room_free1', name: 'Sevara (Samarqand)', pr: 0, viewers: 54, likes: 310, isTop: false },
-            { id: 'room_paid2', name: 'Nilufar (Farg\'ona)', pr: 400, viewers: 31, likes: 190, isTop: false }
-        );
+        async function syncStreamServer(payload) {
+            if (!API_BASE) return;
+            try {
+                await fetch(API_BASE + "/api/streams", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                    keepalive: true
+                });
+            } catch (e) {}
+        }
+
+        async function loadStreamsFromServer() {
+            if (API_BASE) {
+                try {
+                    const res = await fetch(API_BASE + "/api/streams");
+                    const data = await res.json();
+                    if (Array.isArray(data)) streamsList = data;
+                } catch (e) {}
+            }
+            renderList();
+        }
 
         function renderList() {
-            // TOP efirlarni va eng ko'p layk to'plaganlarni birinchi o'ringa saralaymiz
-            streamsList.sort((a, b) => (b.isTop - a.isTop) || (b.likes - a.likes));
+            streamsList.sort((a, b) => (b.likes - a.likes) || (b.viewers - a.viewers));
             const list = document.getElementById('list');
             list.innerHTML = '';
 
+            if (streamsList.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:25px 10px; font-size:13px;">📭 Hozircha faol jonli efirlar yo\'q.<br>Birinchi bo\'lib o\'zingiz efir oching!</div>';
+                return;
+            }
+
             streamsList.forEach((it, idx) => {
+                const isTop = idx < 3 && it.likes > 0;
                 const div = document.createElement('div');
-                div.className = 'stream-row' + (it.isTop ? ' top-rank' : '');
-                const badge = it.isTop ? `<span class="top-badge">🏆 TOP #${idx+1}</span>` : '';
+                div.className = 'stream-row' + (isTop ? ' top-rank' : '');
+                const badge = isTop ? `<span class="top-badge">🏆 TOP #${idx+1}</span>` : '';
                 const tarif = it.pr === 0 ? `<span style="color:#00e676; font-weight:bold;">🆓 BEPUL</span>` : `<span style="color:#facc15; font-weight:bold;">💰 ${it.pr} so'm/daq</span><br><small style="color:#94a3b8; font-size:10px;">15 soniya bepul</small>`;
                 div.innerHTML = `
                     <div>
                         <div style="font-size:14px; font-weight:bold;">${badge}🔴 ${it.name}</div>
-                        <small style="color:#94a3b8;">👁 ${it.viewers} tomoshabin • ❤️ ${it.likes}</small>
+                        <small style="color:#94a3b8;">👁 ${it.viewers || 1} tomoshabin • ❤️ ${it.likes || 0}</small>
                     </div>
-                    <div style="text-align:right;">
-                        ${tarif}
-                    </div>
+                    <div style="text-align:right;">${tarif}</div>
                 `;
                 div.onclick = () => { currentStreamIdx = idx; startWatch(it.id, it.name, it.pr); };
                 list.appendChild(div);
@@ -177,14 +201,34 @@
 
         function bcast(obj) { conns.forEach(c => { if(c.open) c.send(obj); }); }
 
+        // Har 10 daqiqada (600 000 ms) efirni to'xtatmasdan "Shu yerdamisiz?" oynasini chiqarish
+        function startAfkReminder() {
+            clearInterval(afkTimer);
+            afkTimer = setInterval(() => {
+                if (mode === 'host') {
+                    document.getElementById('afkModal').style.display = 'flex';
+                    try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch(e) {}
+                }
+            }, 600000);
+        }
+
+        function confirmHere() {
+            document.getElementById('afkModal').style.display = 'none';
+            addMsg("", "✅ Faollik tasdiqlandi, efir davom etmoqda.", true);
+        }
+
         async function startHost(room, name, pr) {
             clearInterval(freeTimer);
-            mode = 'host'; price = pr; likeCnt = 0; earned = 0; totalViewers = 1; isPaused = false; useFrontCam = true;
+            mode = 'host'; myRoomId = room; price = pr; likeCnt = 0; earned = 0; totalViewers = 1;
+            isPaused = false; useFrontCam = true; isMicOn = true;
             liveStartTime = Date.now();
+
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
             document.getElementById('viewerCnt').innerText = totalViewers;
             document.getElementById('timerBadge').innerText = pr > 0 ? `💰 +${earned} so'm` : "🆓 Bepul efir";
+            document.getElementById('micBtn').style.display = 'inline-flex';
+            document.getElementById('micBtn').innerText = '🎙';
             document.getElementById('flipBtn').style.display = 'inline-flex';
             document.getElementById('pauseBtn').style.display = 'inline-flex';
             document.getElementById('reportBtn').style.display = 'none';
@@ -201,7 +245,9 @@
                 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
                 vEl.srcObject = stream;
                 await vEl.play();
-                addMsg("", "🟢 Efir boshlandi!", true);
+                addMsg("", "🟢 Efir boshlandi! (Efirni o'zingiz tugatmaguningizcha o'chmaydi)", true);
+                startAfkReminder();
+                await syncStreamServer({ action: "start", room_id: room, host_id: myId, host_name: name, price: pr });
             } catch (e) {
                 addMsg("", "❌ Kameraga ruxsat berilmadi!", true);
                 return;
@@ -216,7 +262,7 @@
                         document.getElementById('viewerCnt').innerText = totalViewers;
                         c.on('data', d => {
                             if (d.t === 'msg') { addMsg(d.u, d.m); bcast(d); }
-                            else if (d.t === 'like') { addHeart(); bcast({t:'like'}); }
+                            else if (d.t === 'like') { addHeart(); bcast({t:'like'}); syncStreamServer({ action: "like", room_id: room }); }
                             else if (d.t === 'pay' && pr > 0) {
                                 earned += Math.floor(pr * 0.8);
                                 document.getElementById('timerBadge').innerText = `💰 +${earned} so'm`;
@@ -227,147 +273,3 @@
                 }
             } catch (err) {}
         }
-        function togglePause() {
-            if (!stream) return;
-            isPaused = !isPaused;
-            stream.getVideoTracks().forEach(t => t.enabled = !isPaused);
-            document.getElementById('pauseOverlay').style.display = isPaused ? 'flex' : 'none';
-            bcast({ t: 'pause', state: isPaused });
-        }
-
-        async function flipCamera() {
-            if (!stream) return;
-            useFrontCam = !useFrontCam;
-            stream.getVideoTracks().forEach(t => t.stop());
-            await new Promise(r => setTimeout(r, 200));
-            try {
-                const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? "user" : "environment" }, audio: false });
-                const newTrack = newStream.getVideoTracks()[0];
-                const oldTrack = stream.getVideoTracks()[0];
-                if (oldTrack) stream.removeTrack(oldTrack);
-                stream.addTrack(newTrack);
-                const vEl = document.getElementById('vHost');
-                if (useFrontCam) vEl.classList.add('mirror'); else vEl.classList.remove('mirror');
-                vEl.srcObject = stream;
-                await vEl.play();
-            } catch (e) {}
-        }
-
-        // Pullik efir uchun 15 soniyalik bepul taymer va avtomatik keyingi efirga o'tish
-        function startWatch(room, name, pr) {
-            clearInterval(freeTimer);
-            if (peer) { peer.destroy(); peer = null; }
-            mode = 'watch'; price = pr; likeCnt = 0; isPaidUnlocked = false;
-            document.getElementById('liveBox').style.display = 'block';
-            document.getElementById('hName').innerText = name;
-            document.getElementById('flipBtn').style.display = 'none';
-            document.getElementById('pauseBtn').style.display = 'none';
-            document.getElementById('reportBtn').style.display = 'inline-flex';
-            document.getElementById('nextStreamBtn').style.display = 'inline-flex';
-            document.getElementById('vHost').classList.remove('mirror');
-            document.getElementById('chat').innerHTML = '';
-
-            if (pr > 0) {
-                freeSecLeft = 15;
-                document.getElementById('timerBadge').innerText = `⏳ Tekin: ${freeSecLeft}s`;
-                document.getElementById('payContBtn').style.display = 'inline-flex';
-                addMsg("", `⏳ Pullik efir (${pr} so'm/daq). Dastlabki 15 soniya BEPUL!`, true);
-
-                freeTimer = setInterval(() => {
-                    if (isPaidUnlocked) return;
-                    freeSecLeft--;
-                    if (freeSecLeft > 0) {
-                        document.getElementById('timerBadge').innerText = `⏳ Tekin: ${freeSecLeft}s`;
-                    } else {
-                        clearInterval(freeTimer);
-                        addMsg("", "⏱ 15 soniyalik bepul vaqt tugadi! Keyingi efirga o'tilmoqda...", true);
-                        setTimeout(() => nextStream(), 900);
-                    }
-                }, 1000);
-            } else {
-                document.getElementById('timerBadge').innerText = "🆓 Bepul efir";
-                document.getElementById('payContBtn').style.display = 'none';
-                addMsg("", `🆓 ${name} efiriga kirdingiz!`, true);
-            }
-
-            if (typeof Peer === 'undefined') return;
-            peer = new Peer();
-            peer.on('open', () => {
-                hostConn = peer.connect(room);
-                hostConn.on('open', () => hostConn.send({ t: 'msg', u: myName, m: 'kirdi' }));
-                hostConn.on('data', d => {
-                    if (d.t === 'msg') addMsg(d.u, d.m);
-                    else if (d.t === 'like') addHeart();
-                });
-                const cv = document.createElement('canvas');
-                const call = peer.call(room, cv.captureStream(1));
-                call.on('stream', rs => { document.getElementById('vHost').srcObject = rs; });
-            });
-        }
-
-        // Pullik efirni davom ettirish uchun to'lov qilish
-        function payToContinue() {
-            if (balance < price) {
-                alert(`Hisobingizda mablag' yetarli emas! Kamida ${price} so'm kerak.`);
-                return;
-            }
-            balance -= price;
-            document.getElementById('balUI').innerText = balance;
-            isPaidUnlocked = true;
-            clearInterval(freeTimer);
-            document.getElementById('payContBtn').style.display = 'none';
-            document.getElementById('timerBadge').innerText = `✅ To'landi (${price} so'm)`;
-            addMsg("", `💳 ${price} so'm to'landi! Efirni cheklovsiz ko'rishingiz mumkin.`, true);
-            if (hostConn?.open) hostConn.send({ t: 'pay' });
-        }
-
-        // Keyingi efirga o'tish
-        function nextStream() {
-            clearInterval(freeTimer);
-            if (streamsList.length === 0) return exitLive();
-            currentStreamIdx = (currentStreamIdx + 1) % streamsList.length;
-            const nxt = streamsList[currentStreamIdx];
-            startWatch(nxt.id, nxt.name, nxt.pr);
-        }
-
-        function reportHost() {
-            const h = document.getElementById('hName').innerText;
-            alert(`⚠️ "${h}" ustidan shikoyat adminga yuborildi! Qoidabuzarlik tekshiriladi.`);
-            nextStream();
-        }
-
-        function sendMsg() {
-            const inp = document.getElementById('msgInp');
-            const m = inp.value.trim();
-            if (!m) return;
-            inp.value = '';
-            if (mode === 'host') { addMsg(myName, m); bcast({ t: 'msg', u: myName, m: m }); }
-            else if (hostConn?.open) hostConn.send({ t: 'msg', u: myName, m: m });
-        }
-
-        function sendLike() {
-            addHeart();
-            if (mode === 'host') bcast({ t: 'like' });
-            else if (hostConn?.open) hostConn.send({ t: 'like' });
-        }
-
-        function exitLive() {
-            clearInterval(freeTimer);
-            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-            if (peer) { peer.destroy(); peer = null; }
-            document.getElementById('liveBox').style.display = 'none';
-            if (mode === 'host' && liveStartTime > 0) {
-                const totalSec = Math.floor((Date.now() - liveStartTime) / 1000);
-                document.getElementById('stDuration').innerText = `${Math.floor(totalSec/3600)} soat ${Math.floor((totalSec%3600)/60)} daq ${totalSec%60} son`;
-                document.getElementById('stViewers').innerText = `${totalViewers} kishi`;
-                document.getElementById('stLikes').innerText = `${likeCnt} ta`;
-                document.getElementById('stEarned').innerText = `${earned} so'm`;
-                document.getElementById('statsModal').style.display = 'flex';
-            }
-            renderList();
-        }
-
-        renderList();
-    </script>
-</body>
-</html>
