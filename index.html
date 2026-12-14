@@ -3,32 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jonli Efir</title>
+    <title>Jonli Efirlar</title>
         <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
-        body { background: #070b14; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 14px; gap: 14px; }
-        .btn-3d { border: none; border-radius: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+        body { background: #070b14; color: #fff; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 12px; gap: 12px; }
+        .btn-3d { border: none; border-radius: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
         .btn-3d:active { transform: translateY(3px); }
         .btn-3d-red { background: linear-gradient(180deg, #ff4b6e 0%, #d90429 100%); color: #fff; box-shadow: 0 4px 0 #8d0801; }
         .btn-3d-green { background: linear-gradient(180deg, #00e676 0%, #00a152 100%); color: #fff; box-shadow: 0 4px 0 #00600f; }
         .btn-3d-blue { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff; box-shadow: 0 4px 0 #0369a1; }
-        .card-start { background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4); padding: 16px; border-radius: 18px; display: flex; flex-direction: column; gap: 10px; }
+        .btn-3d-gold { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); color: #0f172a; box-shadow: 0 4px 0 #a16207; }
+
+        .card-start { background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4); padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
         .row { display: flex; gap: 8px; align-items: center; }
-        input[type="number"] { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid #334155; background: #090d16; font-size: 16px; font-weight: bold; color: #fff; outline: none; user-select: text; }
-        .stream-item { background: #131c31; border: 1px solid #1e293b; padding: 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; }
+        input[type="number"] { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid #334155; background: #090d16; font-size: 15px; font-weight: bold; color: #fff; outline: none; user-select: text; }
+
+        /* EFIRLAR JADVALI VA TOP EFIRLAR */
+        .table-header { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; padding: 0 8px; font-weight: bold; }
+        .stream-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 10px; }
+        .stream-row {
+            background: #131c31; border: 1px solid #1e293b; padding: 12px; border-radius: 15px;
+            display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+        }
+        .stream-row.top-rank {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.16), rgba(236, 72, 153, 0.16));
+            border: 1px solid rgba(250, 204, 21, 0.55);
+        }
+        .top-badge { background: #facc15; color: #0f172a; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 8px; margin-right: 5px; }
         .live-box { display: none; position: fixed; inset: 0; background: #000; z-index: 50; }
         video { width: 100%; height: 100%; object-fit: cover; background: #050811; }
         .mirror { transform: scaleX(-1); }
         .pause-overlay { display: none; position: absolute; inset: 0; background: rgba(7, 11, 20, 0.85); backdrop-filter: blur(10px); z-index: 18; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
         .top-bar { position: absolute; top: 12px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 25; gap: 5px; }
-        .host-pill { display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px); padding: 6px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); font-size: 11px; font-weight: bold; }
+        .host-pill { display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px); padding: 6px 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); font-size: 11px; font-weight: bold; }
+        .timer-pill { background: rgba(234, 179, 8, 0.92); color: #0f172a; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 900; }
         .chat { position: absolute; bottom: 82px; left: 10px; width: 74%; max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; z-index: 20; }
         .msg { background: rgba(0, 0, 0, 0.58); padding: 6px 10px; border-radius: 12px; font-size: 12px; width: fit-content; }
         .bottom-dock { position: absolute; bottom: 12px; left: 10px; right: 10px; display: flex; gap: 6px; z-index: 25; align-items: center; }
         .c-input { flex: 1; background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 12px; border-radius: 20px; outline: none; min-width: 65px; font-size: 13px; }
-        .dock-btn { height: 42px; padding: 0 11px; border-radius: 14px; font-size: 12px; background: rgba(30,41,59,0.92); color: #fff; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
+        .dock-btn { height: 42px; padding: 0 10px; border-radius: 14px; font-size: 12px; background: rgba(30,41,59,0.92); color: #fff; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
         .like-btn-3d { width: 44px; height: 44px; border-radius: 50%; font-size: 19px; flex-shrink: 0; background: linear-gradient(180deg, #ff4b6e 0%, #e11d48 100%); }
         .tiktok-heart { position: absolute; bottom: 80px; right: 24px; font-size: 28px; pointer-events: none; z-index: 30; animation: tiktokFloat 2.3s ease-out forwards; }
         @keyframes tiktokFloat { 0% { transform: translate(0, 0) scale(0.5); opacity: 1; } 100% { transform: translate(10px, -280px) scale(1.4); opacity: 0; } }
@@ -38,30 +53,40 @@
 </head>
 <body>
     <div class="card-start">
-        <b style="font-size:16px;">🎥 Jonli Efir ochish</b>
-        <small style="color:#cbd5e1;">Bepul uchun 0, pullik uchun 1-1000 so'm kiriting:</small>
+        <div class="row" style="justify-content:space-between;">
+            <b style="font-size:15px;">🎥 Jonli Efir ochish</b>
+            <small style="color:#00e676;">Balans: <b id="balUI">5000</b> so'm</small>
+        </div>
+        <small style="color:#cbd5e1;">Bepul uchun 0, pullik uchun 1-1000 so'm/daq kiriting:</small>
         <div class="row">
             <input type="number" id="priceInp" value="0" min="0" max="1000">
-            <button class="btn-3d btn-3d-red" style="padding:12px 18px; font-size:14px;" id="startBtn">🔴 Efirni boshlash</button>
+            <button class="btn-3d btn-3d-red" style="padding:11px 16px; font-size:13px;" id="startBtn">🔴 Efirni boshlash</button>
         </div>
     </div>
-    <b style="font-size:14px; color:#94a3b8;">👁 Hozir jonli efirda:</b>
-    <div id="list" style="display:flex; flex-direction:column; gap:10px; overflow-y:auto;"></div>
+
+    <div class="table-header">
+        <span>🏆 TOP VA JONLI EFIRLAR JADVALI</span>
+        <span>TARIF / KIRISH</span>
+    </div>
+    <div class="stream-list" id="list"></div>
 
     <div class="live-box" id="liveBox" ondblclick="sendLike()">
         <video id="vHost" class="mirror" autoplay playsinline></video>
         <div class="pause-overlay" id="pauseOverlay"><div style="font-size:44px;">⏸</div><b style="color:#ffd740;">EFIR PAUZADA</b></div>
         <div class="top-bar">
             <div class="host-pill">🔴 <span id="hName">Efir</span> • 👁 <span id="viewerCnt">1</span> • ❤️ <span id="likes">0</span></div>
-            <div class="host-pill" id="earnBadge" style="background:rgba(0,161,82,0.85); display:none;">💰 +0</div>
-            <button class="btn-3d btn-3d-red" style="padding:7px 12px; border-radius:18px; font-size:11px;" onclick="exitLive()">⏹ Tugatish</button>
+            <div class="timer-pill" id="timerBadge">🆓 Bepul</div>
+            <button class="btn-3d btn-3d-gold" id="reportBtn" style="padding:6px 9px; border-radius:14px; font-size:11px; display:none;" onclick="reportHost()">⚠️</button>
+            <button class="btn-3d btn-3d-red" style="padding:7px 11px; border-radius:16px; font-size:11px;" onclick="exitLive()">⏹ Chiqish</button>
         </div>
         <div class="chat" id="chat"></div>
         <div class="bottom-dock">
             <input type="text" class="c-input" id="msgInp" placeholder="Koment..." onkeypress="if(event.key==='Enter') sendMsg()">
             <button class="btn-3d btn-3d-blue dock-btn" onclick="sendMsg()">➤</button>
+            <button class="btn-3d btn-3d-green dock-btn" id="payContBtn" style="display:none;" onclick="payToContinue()">💳 To'lash</button>
             <button class="btn-3d dock-btn" id="pauseBtn" style="display:none;" onclick="togglePause()">⏸</button>
             <button class="btn-3d dock-btn" id="flipBtn" style="display:none;" onclick="flipCamera()">🔄</button>
+            <button class="btn-3d dock-btn" id="nextStreamBtn" style="display:none;" onclick="nextStream()">⏭</button>
             <button class="btn-3d like-btn-3d" onclick="sendLike()">❤️</button>
         </div>
     </div>
@@ -84,28 +109,51 @@
         const p = new URLSearchParams(window.location.search);
         const myName = p.get('name') || tg.initDataUnsafe?.user?.first_name || "Ishtirokchi";
         const myId = p.get('uid') || tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
+        let balance = parseInt(p.get('bal') || '5000');
+        document.getElementById('balUI').innerText = balance;
 
         let peer = null, stream = null, hostConn = null, conns = new Array();
         let mode = '', price = 0, likeCnt = 0, earned = 0, totalViewers = 1, liveStartTime = 0, useFrontCam = true, isPaused = false;
+        let freeTimer = null, freeSecLeft = 15, isPaidUnlocked = false, currentStreamIdx = 0;
+
+        // Efirlar ro'yxati (TOP efirlar eng yuqorida saralanadi)
+        let streamsList = new Array(
+            { id: 'room_top1', name: 'Malika (Toshkent)', pr: 500, viewers: 142, likes: 980, isTop: true },
+            { id: 'room_top2', name: 'Madina (Andijon)', pr: 300, viewers: 89, likes: 640, isTop: true },
+            { id: 'room_free1', name: 'Sevara (Samarqand)', pr: 0, viewers: 54, likes: 310, isTop: false },
+            { id: 'room_paid2', name: 'Nilufar (Farg\'ona)', pr: 400, viewers: 31, likes: 190, isTop: false }
+        );
+
+        function renderList() {
+            // TOP efirlarni va eng ko'p layk to'plaganlarni birinchi o'ringa saralaymiz
+            streamsList.sort((a, b) => (b.isTop - a.isTop) || (b.likes - a.likes));
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+
+            streamsList.forEach((it, idx) => {
+                const div = document.createElement('div');
+                div.className = 'stream-row' + (it.isTop ? ' top-rank' : '');
+                const badge = it.isTop ? `<span class="top-badge">🏆 TOP #${idx+1}</span>` : '';
+                const tarif = it.pr === 0 ? `<span style="color:#00e676; font-weight:bold;">🆓 BEPUL</span>` : `<span style="color:#facc15; font-weight:bold;">💰 ${it.pr} so'm/daq</span><br><small style="color:#94a3b8; font-size:10px;">15 soniya bepul</small>`;
+                div.innerHTML = `
+                    <div>
+                        <div style="font-size:14px; font-weight:bold;">${badge}🔴 ${it.name}</div>
+                        <small style="color:#94a3b8;">👁 ${it.viewers} tomoshabin • ❤️ ${it.likes}</small>
+                    </div>
+                    <div style="text-align:right;">
+                        ${tarif}
+                    </div>
+                `;
+                div.onclick = () => { currentStreamIdx = idx; startWatch(it.id, it.name, it.pr); };
+                list.appendChild(div);
+            });
+        }
 
         document.getElementById('startBtn').onclick = () => {
             const val = parseInt(document.getElementById('priceInp').value);
             if (isNaN(val) || val < 0 || val > 1000) return alert("0 dan 1000 gacha raqam kiriting!");
             startHost('live_' + myId, myName, val);
         };
-
-        function renderList() {
-            const list = document.getElementById('list');
-            list.innerHTML = '';
-            const items = new Array({ id: 'room_demo1', name: 'Andijon Live', pr: 0 }, { id: 'room_demo2', name: 'Toshkent Live', pr: 500 });
-            items.forEach(it => {
-                const div = document.createElement('div');
-                div.className = 'stream-item';
-                div.innerHTML = `<div><b>🔴 ${it.name}</b><br><small style="color:#38bdf8;">${it.pr===0?'🆓 Bepul':'💰 '+it.pr+' so\'m/daq'}</small></div><button class="btn-3d btn-3d-red" style="padding:8px 14px; font-size:13px;">Ko'rish</button>`;
-                div.onclick = () => startWatch(it.id, it.name, it.pr);
-                list.appendChild(div);
-            });
-        }
 
         function addMsg(u, t, sys=false) {
             const c = document.getElementById('chat');
@@ -130,15 +178,20 @@
         function bcast(obj) { conns.forEach(c => { if(c.open) c.send(obj); }); }
 
         async function startHost(room, name, pr) {
+            clearInterval(freeTimer);
             mode = 'host'; price = pr; likeCnt = 0; earned = 0; totalViewers = 1; isPaused = false; useFrontCam = true;
             liveStartTime = Date.now();
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
             document.getElementById('viewerCnt').innerText = totalViewers;
+            document.getElementById('timerBadge').innerText = pr > 0 ? `💰 +${earned} so'm` : "🆓 Bepul efir";
             document.getElementById('flipBtn').style.display = 'inline-flex';
             document.getElementById('pauseBtn').style.display = 'inline-flex';
+            document.getElementById('reportBtn').style.display = 'none';
+            document.getElementById('payContBtn').style.display = 'none';
+            document.getElementById('nextStreamBtn').style.display = 'none';
             document.getElementById('pauseOverlay').style.display = 'none';
-            document.getElementById('earnBadge').style.display = pr > 0 ? 'flex' : 'none';
+
             const vEl = document.getElementById('vHost');
             vEl.muted = true;
             vEl.classList.add('mirror');
@@ -166,7 +219,7 @@
                             else if (d.t === 'like') { addHeart(); bcast({t:'like'}); }
                             else if (d.t === 'pay' && pr > 0) {
                                 earned += Math.floor(pr * 0.8);
-                                document.getElementById('earnBadge').innerText = `💰 +${earned}`;
+                                document.getElementById('timerBadge').innerText = `💰 +${earned} so'm`;
                             }
                         });
                     });
@@ -174,7 +227,6 @@
                 }
             } catch (err) {}
         }
-
         function togglePause() {
             if (!stream) return;
             isPaused = !isPaused;
@@ -182,6 +234,7 @@
             document.getElementById('pauseOverlay').style.display = isPaused ? 'flex' : 'none';
             bcast({ t: 'pause', state: isPaused });
         }
+
         async function flipCamera() {
             if (!stream) return;
             useFrontCam = !useFrontCam;
@@ -200,14 +253,43 @@
             } catch (e) {}
         }
 
+        // Pullik efir uchun 15 soniyalik bepul taymer va avtomatik keyingi efirga o'tish
         function startWatch(room, name, pr) {
-            mode = 'watch'; price = pr; likeCnt = 0;
+            clearInterval(freeTimer);
+            if (peer) { peer.destroy(); peer = null; }
+            mode = 'watch'; price = pr; likeCnt = 0; isPaidUnlocked = false;
             document.getElementById('liveBox').style.display = 'block';
             document.getElementById('hName').innerText = name;
             document.getElementById('flipBtn').style.display = 'none';
             document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('reportBtn').style.display = 'inline-flex';
+            document.getElementById('nextStreamBtn').style.display = 'inline-flex';
             document.getElementById('vHost').classList.remove('mirror');
             document.getElementById('chat').innerHTML = '';
+
+            if (pr > 0) {
+                freeSecLeft = 15;
+                document.getElementById('timerBadge').innerText = `⏳ Tekin: ${freeSecLeft}s`;
+                document.getElementById('payContBtn').style.display = 'inline-flex';
+                addMsg("", `⏳ Pullik efir (${pr} so'm/daq). Dastlabki 15 soniya BEPUL!`, true);
+
+                freeTimer = setInterval(() => {
+                    if (isPaidUnlocked) return;
+                    freeSecLeft--;
+                    if (freeSecLeft > 0) {
+                        document.getElementById('timerBadge').innerText = `⏳ Tekin: ${freeSecLeft}s`;
+                    } else {
+                        clearInterval(freeTimer);
+                        addMsg("", "⏱ 15 soniyalik bepul vaqt tugadi! Keyingi efirga o'tilmoqda...", true);
+                        setTimeout(() => nextStream(), 900);
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timerBadge').innerText = "🆓 Bepul efir";
+                document.getElementById('payContBtn').style.display = 'none';
+                addMsg("", `🆓 ${name} efiriga kirdingiz!`, true);
+            }
+
             if (typeof Peer === 'undefined') return;
             peer = new Peer();
             peer.on('open', () => {
@@ -221,6 +303,37 @@
                 const call = peer.call(room, cv.captureStream(1));
                 call.on('stream', rs => { document.getElementById('vHost').srcObject = rs; });
             });
+        }
+
+        // Pullik efirni davom ettirish uchun to'lov qilish
+        function payToContinue() {
+            if (balance < price) {
+                alert(`Hisobingizda mablag' yetarli emas! Kamida ${price} so'm kerak.`);
+                return;
+            }
+            balance -= price;
+            document.getElementById('balUI').innerText = balance;
+            isPaidUnlocked = true;
+            clearInterval(freeTimer);
+            document.getElementById('payContBtn').style.display = 'none';
+            document.getElementById('timerBadge').innerText = `✅ To'landi (${price} so'm)`;
+            addMsg("", `💳 ${price} so'm to'landi! Efirni cheklovsiz ko'rishingiz mumkin.`, true);
+            if (hostConn?.open) hostConn.send({ t: 'pay' });
+        }
+
+        // Keyingi efirga o'tish
+        function nextStream() {
+            clearInterval(freeTimer);
+            if (streamsList.length === 0) return exitLive();
+            currentStreamIdx = (currentStreamIdx + 1) % streamsList.length;
+            const nxt = streamsList[currentStreamIdx];
+            startWatch(nxt.id, nxt.name, nxt.pr);
+        }
+
+        function reportHost() {
+            const h = document.getElementById('hName').innerText;
+            alert(`⚠️ "${h}" ustidan shikoyat adminga yuborildi! Qoidabuzarlik tekshiriladi.`);
+            nextStream();
         }
 
         function sendMsg() {
@@ -239,6 +352,7 @@
         }
 
         function exitLive() {
+            clearInterval(freeTimer);
             if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
             if (peer) { peer.destroy(); peer = null; }
             document.getElementById('liveBox').style.display = 'none';
