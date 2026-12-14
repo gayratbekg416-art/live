@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Jonli Efirlar</title>
-        <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
@@ -47,7 +47,7 @@
     <div class="card-start">
         <div class="row" style="justify-content:space-between;">
             <b style="font-size:15px;">🎥 Jonli Efir ochish</b>
-            <small style="color:#00e676;">Balans: <b id="balUI">5000</b> so'm</small>
+            <small style="color:#00e676;">Balans: <b id="balUI">0</b> so'm</small>
         </div>
         <small style="color:#cbd5e1;">Bepul uchun 0, pullik uchun 1-1000 so'm/daq kiriting:</small>
         <div class="row">
@@ -84,7 +84,6 @@
         </div>
     </div>
 
-    <!-- 10 DAQIQALIK "SHU YERDAMISIZ?" OGOHLANTIRISH MODALI -->
     <div class="modal-bg" id="afkModal">
         <div class="modal-card">
             <div style="font-size:42px;">👋</div>
@@ -112,8 +111,9 @@
         const p = new URLSearchParams(window.location.search);
         const myName = p.get('name') || tg.initDataUnsafe?.user?.first_name || "Ishtirokchi";
         const myId = p.get('uid') || tg.initDataUnsafe?.user?.id || Math.floor(100000 + Math.random()*900000);
-        const API_BASE = p.get('api') || "";
-        let balance = parseInt(p.get('bal') || '5000');
+        const API_BASE = p.get('api') || "https://tanishuv-bot-uwm2.onrender.com";
+        let balance = parseInt(p.get('bal') || '0');
+        if (isNaN(balance)) balance = 0;
         document.getElementById('balUI').innerText = balance;
 
         let peer = null, stream = null, hostConn = null, conns = new Array();
@@ -122,15 +122,15 @@
         let freeTimer = null, afkTimer = null, freeSecLeft = 15, isPaidUnlocked = false, currentStreamIdx = 0;
         let streamsList = new Array();
 
-        async function syncStreamServer(payload) {
+        function syncStreamServer(payload) {
             if (!API_BASE) return;
             try {
-                await fetch(API_BASE + "/api/streams", {
+                fetch(API_BASE + "/api/streams", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(payload),
                     keepalive: true
-                });
+                }).catch(() => {});
             } catch (e) {}
         }
 
@@ -172,10 +172,12 @@
                 list.appendChild(div);
             });
         }
-
-        document.getElementById('startBtn').onclick = () => {
+        document.getElementById('startBtn').onclick = function() {
             const val = parseInt(document.getElementById('priceInp').value);
-            if (isNaN(val) || val < 0 || val > 1000) return alert("0 dan 1000 gacha raqam kiriting!");
+            if (isNaN(val) || val < 0 || val > 1000) {
+                alert("0 dan 1000 gacha raqam kiriting!");
+                return;
+            }
             startHost('live_' + myId, myName, val);
         };
 
@@ -201,7 +203,6 @@
 
         function bcast(obj) { conns.forEach(c => { if(c.open) c.send(obj); }); }
 
-        // Har 10 daqiqada (600 000 ms) efirni to'xtatmasdan "Shu yerdamisiz?" oynasini chiqarish
         function startAfkReminder() {
             clearInterval(afkTimer);
             afkTimer = setInterval(() => {
@@ -245,11 +246,11 @@
                 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
                 vEl.srcObject = stream;
                 await vEl.play();
-                addMsg("", "🟢 Efir boshlandi! (Efirni o'zingiz tugatmaguningizcha o'chmaydi)", true);
+                addMsg("", "🟢 Efir boshlandi!", true);
                 startAfkReminder();
-                await syncStreamServer({ action: "start", room_id: room, host_id: myId, host_name: name, price: pr });
+                syncStreamServer({ action: "start", room_id: room, host_id: myId, host_name: name, price: pr });
             } catch (e) {
-                addMsg("", "❌ Kameraga ruxsat berilmadi!", true);
+                addMsg("", "❌ Kameraga ruxsat berilmadi: " + e.message, true);
                 return;
             }
 
@@ -273,3 +274,164 @@
                 }
             } catch (err) {}
         }
+
+        function toggleMic() {
+            if (!stream) return;
+            isMicOn = !isMicOn;
+            stream.getAudioTracks().forEach(t => t.enabled = isMicOn);
+            const btn = document.getElementById('micBtn');
+            btn.innerText = isMicOn ? '🎙' : '🔇';
+            btn.style.background = isMicOn ? 'rgba(30,41,59,0.92)' : '#d90429';
+            addMsg("", isMicOn ? "🎙 Mikrofon yoqildi" : "🔇 Mikrofon o'chirildi", true);
+        }
+
+        function togglePause() {
+            if (!stream) return;
+            isPaused = !isPaused;
+            stream.getVideoTracks().forEach(t => t.enabled = !isPaused);
+            document.getElementById('pauseOverlay').style.display = isPaused ? 'flex' : 'none';
+            bcast({ t: 'pause', state: isPaused });
+        }
+
+        async function flipCamera() {
+            if (!stream) return;
+            useFrontCam = !useFrontCam;
+            stream.getVideoTracks().forEach(t => t.stop());
+            await new Promise(r => setTimeout(r, 200));
+            try {
+                const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: useFrontCam ? "user" : "environment" }, audio: false });
+                const newTrack = newStream.getVideoTracks()[0];
+                const oldTrack = stream.getVideoTracks()[0];
+                if (oldTrack) stream.removeTrack(oldTrack);
+                stream.addTrack(newTrack);
+                const vEl = document.getElementById('vHost');
+                if (useFrontCam) vEl.classList.add('mirror'); else vEl.classList.remove('mirror');
+                vEl.srcObject = stream;
+                await vEl.play();
+            } catch (e) {}
+        }
+        function startWatch(room, name, pr) {
+            clearInterval(freeTimer);
+            if (peer) { peer.destroy(); peer = null; }
+            mode = 'watch'; myRoomId = room; price = pr; likeCnt = 0; isPaidUnlocked = false;
+            document.getElementById('liveBox').style.display = 'block';
+            document.getElementById('hName').innerText = name;
+            document.getElementById('micBtn').style.display = 'none';
+            document.getElementById('flipBtn').style.display = 'none';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('reportBtn').style.display = 'inline-flex';
+            document.getElementById('nextStreamBtn').style.display = 'inline-flex';
+            document.getElementById('vHost').classList.remove('mirror');
+            document.getElementById('chat').innerHTML = '';
+
+            if (pr > 0) {
+                freeSecLeft = 15;
+                document.getElementById('timerBadge').innerText = `⏳ Tekin: ${freeSecLeft}s`;
+                document.getElementById('payContBtn').style.display = 'inline-flex';
+                addMsg("", `⏳ Pullik efir (${pr} so'm/daq). Dastlabki 15 soniya BEPUL!`, true);
+
+                freeTimer = setInterval(() => {
+                    if (isPaidUnlocked) return;
+                    freeSecLeft--;
+                    if (freeSecLeft > 0) {
+                        document.getElementById('timerBadge').innerText = `⏳ Tekin: ${freeSecLeft}s`;
+                    } else {
+                        clearInterval(freeTimer);
+                        addMsg("", "⏱ 15 soniyalik bepul vaqt tugadi! Keyingi efirga o'tilmoqda...", true);
+                        setTimeout(() => nextStream(), 900);
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timerBadge').innerText = "🆓 Bepul efir";
+                document.getElementById('payContBtn').style.display = 'none';
+                addMsg("", `🆓 ${name} efiriga kirdingiz!`, true);
+            }
+
+            if (typeof Peer === 'undefined') return;
+            peer = new Peer();
+            peer.on('open', () => {
+                hostConn = peer.connect(room);
+                hostConn.on('open', () => hostConn.send({ t: 'msg', u: myName, m: 'kirdi' }));
+                hostConn.on('data', d => {
+                    if (d.t === 'msg') addMsg(d.u, d.m);
+                    else if (d.t === 'like') addHeart();
+                });
+                const cv = document.createElement('canvas');
+                const call = peer.call(room, cv.captureStream(1));
+                call.on('stream', rs => { document.getElementById('vHost').srcObject = rs; });
+            });
+        }
+
+        function payToContinue() {
+            if (balance < price) return alert(`Hisobingizda mablag' yetarli emas! Kamida ${price} so'm kerak.`);
+            balance -= price;
+            document.getElementById('balUI').innerText = balance;
+            isPaidUnlocked = true;
+            clearInterval(freeTimer);
+            document.getElementById('payContBtn').style.display = 'none';
+            document.getElementById('timerBadge').innerText = `✅ To'landi (${price} so'm)`;
+            addMsg("", `💳 ${price} so'm to'landi! Efirni cheklovsiz ko'rishingiz mumkin.`, true);
+            if (hostConn?.open) hostConn.send({ t: 'pay' });
+        }
+
+        function nextStream() {
+            clearInterval(freeTimer);
+            if (streamsList.length === 0) return exitLive();
+            currentStreamIdx = (currentStreamIdx + 1) % streamsList.length;
+            const nxt = streamsList[currentStreamIdx];
+            startWatch(nxt.id, nxt.name, nxt.pr);
+        }
+
+        function reportHost() {
+            const h = document.getElementById('hName').innerText;
+            alert(`⚠️ "${h}" ustidan shikoyat adminga yuborildi!`);
+            nextStream();
+        }
+
+        function sendMsg() {
+            const inp = document.getElementById('msgInp');
+            const m = inp.value.trim();
+            if (!m) return;
+            inp.value = '';
+            if (mode === 'host') { addMsg(myName, m); bcast({ t: 'msg', u: myName, m: m }); }
+            else if (hostConn?.open) hostConn.send({ t: 'msg', u: myName, m: m });
+        }
+
+        function sendLike() {
+            addHeart();
+            if (mode === 'host') { bcast({ t: 'like' }); syncStreamServer({ action: "like", room_id: myRoomId }); }
+            else if (hostConn?.open) hostConn.send({ t: 'like' });
+        }
+
+        async function exitLive() {
+            clearInterval(freeTimer);
+            clearInterval(afkTimer);
+            document.getElementById('afkModal').style.display = 'none';
+            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+            if (peer) { peer.destroy(); peer = null; }
+            document.getElementById('liveBox').style.display = 'none';
+
+            if (mode === 'host' && liveStartTime > 0) {
+                syncStreamServer({ action: "stop", room_id: myRoomId });
+                const totalSec = Math.floor((Date.now() - liveStartTime) / 1000);
+                document.getElementById('stDuration').innerText = `${Math.floor(totalSec/3600)} soat ${Math.floor((totalSec%3600)/60)} daq ${totalSec%60} son`;
+                document.getElementById('stViewers').innerText = `${totalViewers} kishi`;
+                document.getElementById('stLikes').innerText = `${likeCnt} ta`;
+                document.getElementById('stEarned').innerText = `${earned} so'm`;
+                document.getElementById('statsModal').style.display = 'flex';
+            }
+            mode = '';
+            loadStreamsFromServer();
+        }
+
+        window.addEventListener("beforeunload", () => {
+            if (mode === 'host' && myRoomId) {
+                syncStreamServer({ action: "stop", room_id: myRoomId });
+            }
+        });
+
+        loadStreamsFromServer();
+        setInterval(() => { if (!mode) loadStreamsFromServer(); }, 8000);
+    </script>
+</body>
+</html>
