@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>3D Live & Games App</title>
-    <script src="https://telegram.org"></script>
+      <script src="https://telegram.org"></script>
     <script src="https://unpkg.com"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
@@ -15,14 +15,12 @@
         .btn-3d-green { background: linear-gradient(180deg, #00e676 0%, #00a152 100%); color: #fff; box-shadow: 0 4px 0 #00600f; }
         .btn-3d-blue { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff; box-shadow: 0 4px 0 #0369a1; }
         .btn-3d-gold { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); color: #0f172a; box-shadow: 0 4px 0 #a16207; }
-
         .top-header { display: flex; justify-content: space-between; align-items: center; background: #0d1322; padding: 8px 12px; border-bottom: 1px solid #1e293b; font-size: 12px; }
         .nav-tabs { display: flex; background: #0d1322; border-bottom: 1px solid #1e293b; padding: 8px; gap: 6px; z-index: 40; }
         .tab-btn { flex: 1; padding: 9px 4px; font-size: 12px; background: #1e293b; color: #94a3b8; box-shadow: 0 3px 0 #090d16; }
         .tab-btn.active { background: linear-gradient(180deg, #ff4081 0%, #c51162 100%); color: #fff; box-shadow: 0 3px 0 #7f0037; }
         .screen { flex: 1; width: 100%; overflow-y: auto; padding: 12px; display: none; flex-direction: column; gap: 12px; }
         .screen.active { display: flex; }
-
         .card-start { background: linear-gradient(145deg, #1e1b4b, #311042); border: 1px solid rgba(236, 72, 153, 0.4); padding: 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
         .row { display: flex; gap: 8px; align-items: center; }
         input[type="number"], input[type="text"] { padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #090d16; font-size: 14px; font-weight: bold; color: #fff; outline: none; user-select: text; }
@@ -45,7 +43,6 @@
         @keyframes tiktokFloat { 0% { transform: translate(0, 0) scale(0.5); opacity: 1; } 50% { transform: translate(-15px, -140px) scale(1.2); opacity: 0.9; } 100% { transform: translate(10px, -280px) scale(1.4); opacity: 0; } }
         .center-pop-heart { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 80px; pointer-events: none; z-index: 35; animation: popHeart 0.75s ease-out forwards; }
         @keyframes popHeart { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } 50% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
-
         .game-card { background: #131c31; border: 1px solid #1e293b; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .display-box { font-size: 40px; font-weight: 900; color: #38bdf8; padding: 16px 0; background: #070b14; border-radius: 12px; text-align: center; }
         .win-txt { color: #00e676 !important; }
@@ -54,14 +51,12 @@
         .inp-box { background: #090d16; padding: 8px; border-radius: 10px; border: 1px solid #1e293b; }
         .inp-box label { font-size: 10px; color: #94a3b8; display: block; margin-bottom: 3px; }
         .inp-box input { width: 100%; border: none; padding: 2px; font-size: 14px; background: transparent; }
-
         .bottle-table { position: relative; width: 250px; height: 250px; margin: 4px auto; border-radius: 50%; background: radial-gradient(circle, #1e293b 0%, #090d16 100%); border: 3px solid #38bdf8; display: flex; align-items: center; justify-content: center; }
         .seat-8 { position: absolute; width: 54px; text-align: center; font-size: 9px; font-weight: bold; }
         .av-8 { width: 32px; height: 32px; border-radius: 50%; background: #334155; margin: 0 auto 2px; display: flex; align-items: center; justify-content: center; font-size: 14px; border: 2px solid #ec4899; }
         .bottle { font-size: 44px; transition: transform 3s cubic-bezier(0.15, 0.85, 0.25, 1); cursor: pointer; z-index: 10; }
         .room-chat { background: #090d16; border: 1px solid #1e293b; border-radius: 12px; padding: 8px; height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
         .playing-card { width: 85px; height: 120px; background: #fff; color: #0f172a; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; box-shadow: 0 5px 0 #94a3b8; }
-
         .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 60; padding: 16px; align-items: center; justify-content: center; }
         .modal-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 18px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
         .gift-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 55vh; overflow-y: auto; }
@@ -110,13 +105,13 @@
             </div>
         </div>
     </div>
+
     <div class="screen" id="screenGames">
         <div class="row">
             <button class="btn-3d btn-3d-blue" style="flex:1; padding:9px; font-size:12px;" onclick="showSubG('crash')">📈 Crash</button>
             <button class="btn-3d btn-3d-gold" style="flex:1; padding:9px; font-size:12px;" onclick="showSubG('dice')">🎲 Dice</button>
             <button class="btn-3d btn-3d-green" style="flex:1; padding:9px; font-size:12px;" onclick="showSubG('card')">🃏 Karta</button>
         </div>
-
         <div class="game-card" id="boxCrash">
             <b>📈 Crash O'yini (100 - 10 000 so'm)</b>
             <div class="display-box" id="crashMult">1.00x</div>
@@ -124,7 +119,6 @@
             <div class="inp-box"><label>Tikish summasi (100 - 10 000)</label><input type="number" id="cBet" value="200" min="100" max="10000"></div>
             <button class="btn-3d btn-3d-green" id="crashBtn" style="padding:13px;" onclick="handleCrash()">🚀 Tikish / Yechib olish</button>
         </div>
-
         <div class="game-card" id="boxDice" style="display:none;">
             <b>🎲 Dice O'yini (100 - 10 000 so'm)</b>
             <div class="display-box" id="diceRes">🎲 50.00</div>
@@ -138,7 +132,6 @@
                 <button class="btn-3d btn-3d-green" style="flex:1; padding:12px;" onclick="playDice('over')">⬆️ Yuqori (Over)</button>
             </div>
         </div>
-
         <div class="game-card" id="boxCard" style="display:none;">
             <b>🃏 Katta/Kichik Karta (100 - 10 000 so'm)</b>
             <div style="display:flex; justify-content:center; gap:14px; margin:8px 0;">
@@ -169,14 +162,12 @@
             <button class="btn-3d btn-3d-green" style="padding:10px 14px;" onclick="sendBottleChat()">➤</button>
         </div>
     </div>
+
     <div class="live-box" id="liveBox" ondblclick="handleDoubleTap(event)">
         <div class="v-grid">
             <div class="v-item">
                 <video id="vHost" class="mirror" autoplay playsinline></video>
-                <div class="pause-overlay" id="pauseOverlay">
-                    <div style="font-size:44px;">⏸</div>
-                    <b style="font-size:17px; color:#ffd740;">EFIR PAUZADA</b>
-                </div>
+                <div class="pause-overlay" id="pauseOverlay"><div style="font-size:44px;">⏸</div><b style="font-size:17px; color:#ffd740;">EFIR PAUZADA</b></div>
             </div>
         </div>
         <div class="top-bar">
@@ -291,8 +282,7 @@
                 msgEl.style.color = '#ff5252';
                 msgEl.innerText = `💥 Yutqazdingiz (${crashPoint.toFixed(2)}x)`;
                 if (autoLimboTimer && incLoss > 0) {
-                    const nextBet = Math.min(10000, Math.floor(bet * (1 + incLoss / 100)));
-                    betInp.value = nextBet;
+                    betInp.value = Math.min(10000, Math.floor(bet * (1 + incLoss / 100)));
                 }
             }
         }
@@ -311,8 +301,8 @@
             document.getElementById('autoLimboBtn').innerText = "🔄 Avto-tikish";
             document.getElementById('autoLimboBtn').className = "btn-3d btn-3d-blue";
         }
-        let crashRunning = false, crashVal = 1.00, crashTimer = null, crashBetAmt = 0;
 
+        let crashRunning = false, crashVal = 1.00, crashTimer = null, crashBetAmt = 0;
         function handleCrash() {
             if (!crashRunning) {
                 const bet = parseInt(document.getElementById('cBet').value);
@@ -324,7 +314,6 @@
                 const stopAt = Math.max(1.05, parseFloat((0.98 / (1 - Math.random())).toFixed(2)));
                 document.getElementById('crashBtn').innerText = "💰 YECHIB OLISH";
                 document.getElementById('crashMsg').innerText = "Parvoz ketmoqda...";
-
                 crashTimer = setInterval(() => {
                     crashVal = parseFloat((crashVal + 0.07).toFixed(2));
                     document.getElementById('crashMult').innerText = crashVal.toFixed(2) + "x";
@@ -361,7 +350,7 @@
                 updateMoneyUI(won);
                 document.getElementById('diceMsg').innerText = `🎉 Yutuq: +${won} so'm!`;
             } else {
-                document.getElementById('diceMsg').innerText = `❌ Yutqazdingiz!`;
+                document.getElementById('diceMsg').innerText = "❌ Yutqazdingiz!";
             }
         }
 
@@ -460,6 +449,7 @@
             try {
                 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
                 vEl.srcObject = stream;
+                await vEl.play();
                 addMsg("", "🟢 Efir boshlandi!", true);
             } catch (e) {
                 addMsg("", "❌ Kameraga ruxsat berilmadi!", true);
@@ -467,25 +457,28 @@
             }
 
             try {
-                peer = new Peer(room);
-                peer.on('connection', c => {
-                    conns.push(c);
-                    totalViewers++;
-                    document.getElementById('viewerCnt').innerText = totalViewers;
-                    c.on('data', d => {
-                        if (d.t === 'msg') { addMsg(d.u, d.m); bcast(d); }
-                        else if (d.t === 'like') { addHeart(); bcast({t:'like'}); }
-                        else if (d.t === 'pay' && pr > 0) {
-                            const cut = Math.floor(pr * 0.8);
-                            earned += cut;
-                            updateMoneyUI(cut);
-                            document.getElementById('earnBadge').innerText = `💰 +${earned}`;
-                        }
+                if (typeof Peer !== 'undefined') {
+                    peer = new Peer(room);
+                    peer.on('connection', c => {
+                        conns.push(c);
+                        totalViewers++;
+                        document.getElementById('viewerCnt').innerText = totalViewers;
+                        c.on('data', d => {
+                            if (d.t === 'msg') { addMsg(d.u, d.m); bcast(d); }
+                            else if (d.t === 'like') { addHeart(); bcast({t:'like'}); }
+                            else if (d.t === 'pay' && pr > 0) {
+                                const cut = Math.floor(pr * 0.8);
+                                earned += cut;
+                                updateMoneyUI(cut);
+                                document.getElementById('earnBadge').innerText = `💰 +${earned}`;
+                            }
+                        });
                     });
-                });
-                peer.on('call', call => call.answer(stream));
+                    peer.on('call', call => call.answer(stream));
+                }
             } catch (err) {}
         }
+
         function togglePause() {
             if (!stream) return;
             isPaused = !isPaused;
@@ -508,6 +501,7 @@
                 const vEl = document.getElementById('vHost');
                 if (useFrontCam) vEl.classList.add('mirror'); else vEl.classList.remove('mirror');
                 vEl.srcObject = stream;
+                await vEl.play();
             } catch (e) {}
         }
 
@@ -519,6 +513,7 @@
             document.getElementById('pauseBtn').style.display = 'none';
             document.getElementById('vHost').classList.remove('mirror');
             document.getElementById('chat').innerHTML = '';
+            if (typeof Peer === 'undefined') return;
             peer = new Peer();
             peer.on('open', () => {
                 hostConn = peer.connect(room);
@@ -551,13 +546,9 @@
             if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
             if (peer) { peer.destroy(); peer = null; }
             document.getElementById('liveBox').style.display = 'none';
-
             if (mode === 'host' && liveStartTime > 0) {
                 const totalSec = Math.floor((Date.now() - liveStartTime) / 1000);
-                const hrs = Math.floor(totalSec / 3600);
-                const mins = Math.floor((totalSec % 3600) / 60);
-                const secs = totalSec % 60;
-                document.getElementById('stDuration').innerText = `${hrs} soat ${mins} daq ${secs} son`;
+                document.getElementById('stDuration').innerText = `${Math.floor(totalSec/3600)} soat ${Math.floor((totalSec%3600)/60)} daq ${totalSec%60} son`;
                 document.getElementById('stViewers').innerText = `${totalViewers} kishi`;
                 document.getElementById('stLikes').innerText = `${likeCnt} ta`;
                 document.getElementById('stEarned').innerText = `${earned} so'm`;
